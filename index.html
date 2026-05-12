@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<title>Math Quest — Family Hub</title>
+<style>
+  :root {
+    --bg: #f8f5ff;
+    --bg-2: #fdfaff;
+    --ink: #1e1138;
+    --ink-soft: #4a356f;
+    --primary: #7c3aed;
+    --primary-2: #ec4899;
+    --accent: #fbbf24;
+    --good: #10b981;
+    --danger: #ef4444;
+    --card: #ffffff;
+    --border: rgba(124, 58, 237, 0.18);
+    --shadow: 0 8px 28px rgba(124, 58, 237, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(180deg, #faf5ff 0%, #fce7f3 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; padding-bottom: 80px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 6px 16px; gap: 10px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 900; font-size: 22px; color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .brand-emoji { font-size: 26px; filter: drop-shadow(0 2px 4px rgba(124,58,237,0.3)); }
+  .who { font-size: 14px; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; }
+  .who .btn-link { background: none; border: 0; color: var(--primary); font-weight: 700; cursor: pointer; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+  .who .btn-link:hover { background: rgba(124,58,237,0.08); }
+
+  .card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--border);
+    margin-bottom: 16px;
+  }
+  h1.title {
+    margin: 0 0 6px;
+    font-size: 30px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  h2 { margin: 0 0 12px; font-size: 22px; color: var(--ink); font-weight: 800; }
+  .tagline { margin: 0 0 18px; color: var(--ink-soft); font-size: 16px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 22px; font-size: 16px; font-weight: 800;
+    border-radius: 14px; border: 2px solid transparent;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff; cursor: pointer; transition: transform 120ms, box-shadow 120ms;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.32);
+    min-height: 48px; font-family: inherit;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(124, 58, 237, 0.42); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost {
+    background: #fff; color: var(--primary); border-color: var(--border);
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.10);
+  }
+  .btn.danger { background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 4px 14px rgba(239,68,68,0.32); }
+  .btn.big { padding: 18px 28px; font-size: 18px; min-height: 56px; }
+  .btn.full { width: 100%; }
+  .btn.small { padding: 8px 14px; font-size: 14px; min-height: 36px; border-radius: 10px; }
+
+  label.field { display: block; margin-bottom: 14px; }
+  label.field > span { display: block; font-size: 14px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  input[type="text"], input[type="email"], input[type="password"], select {
+    width: 100%; padding: 14px 16px; font-size: 16px; border-radius: 12px;
+    border: 2px solid var(--border); background: #fff; color: var(--ink);
+    font-family: inherit; transition: border-color 150ms;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+  .pin-row { display: flex; gap: 10px; justify-content: center; }
+  .pin-row input {
+    width: 60px; height: 70px; text-align: center; font-size: 32px; font-weight: 900;
+    -moz-appearance: textfield;
+  }
+  .pin-row input::-webkit-outer-spin-button, .pin-row input::-webkit-inner-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+
+  .kid-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px; margin-bottom: 16px;
+  }
+  .kid-tile {
+    background: linear-gradient(180deg, #fff, #faf5ff);
+    border: 2px solid var(--border);
+    border-radius: 18px; padding: 16px 12px; text-align: center;
+    cursor: pointer; transition: transform 120ms, box-shadow 120ms, border-color 120ms;
+    box-shadow: 0 2px 10px rgba(124,58,237,0.10);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .kid-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(124,58,237,0.22); border-color: var(--primary); }
+  .kid-tile .avatar { font-size: 52px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12)); }
+  .kid-tile .name { font-weight: 800; font-size: 17px; color: var(--ink); }
+  .kid-tile .grade { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .kid-tile.add { background: rgba(124,58,237,0.06); border-style: dashed; }
+  .kid-tile.add .avatar { color: var(--primary); }
+
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row.between { justify-content: space-between; }
+  .row.end { justify-content: flex-end; }
+
+  .hero-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .hero-tile {
+    background: #fff; border: 3px solid var(--border); border-radius: 20px;
+    padding: 24px 16px; text-align: center; cursor: pointer;
+    transition: all 150ms; box-shadow: 0 4px 14px rgba(124,58,237,0.12);
+  }
+  .hero-tile:hover, .hero-tile.selected {
+    border-color: var(--primary); transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(124,58,237,0.28);
+  }
+  .hero-tile .em { font-size: 64px; line-height: 1; margin-bottom: 8px; display: block; }
+  .hero-tile .label { font-weight: 800; font-size: 18px; color: var(--ink); }
+  .hero-tile .sub { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+
+  .grade-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grade-tile {
+    background: #fff; border: 2px solid var(--border); border-radius: 14px;
+    padding: 18px 8px; text-align: center; cursor: pointer; font-weight: 800;
+    transition: all 120ms; min-height: 64px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .grade-tile:hover, .grade-tile.selected {
+    border-color: var(--primary); background: linear-gradient(135deg, #faf5ff, #fce7f3);
+    transform: translateY(-2px);
+  }
+  .grade-tile.selected { box-shadow: 0 4px 14px rgba(124,58,237,0.28); }
+  .grade-tile small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 4px; font-weight: 600; }
+
+  .notice {
+    background: #fef3c7; border: 2px solid #fbbf24; border-radius: 12px;
+    padding: 12px 14px; font-size: 14px; color: #78350f; margin-bottom: 14px;
+  }
+  .notice.info { background: #ede9fe; border-color: #c4b5fd; color: #4c1d95; }
+  .notice.good { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+  .notice.error { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+
+  .family-code {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff; padding: 18px; border-radius: 16px; text-align: center;
+    font-size: 28px; font-weight: 900; letter-spacing: 0.15em;
+    box-shadow: 0 8px 24px rgba(124,58,237,0.32);
+    margin: 14px 0;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .pin-display { font-size: 24px; font-weight: 900; letter-spacing: 0.4em; color: var(--primary); }
+
+  .switcher { display: flex; gap: 8px; margin-bottom: 16px; background: rgba(124,58,237,0.08); padding: 6px; border-radius: 14px; }
+  .switcher button {
+    flex: 1; padding: 10px; border: 0; background: transparent; cursor: pointer;
+    border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--ink-soft);
+    font-family: inherit;
+  }
+  .switcher button.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(124,58,237,0.18); }
+
+  .empty-state { text-align: center; padding: 30px 16px; color: var(--ink-soft); }
+  .empty-state .icon { font-size: 60px; opacity: 0.7; margin-bottom: 10px; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(30, 17, 56, 0.55);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+    padding: 16px; backdrop-filter: blur(4px);
+  }
+  .modal-bg.open { display: flex; }
+  .modal-bg .modal {
+    background: #fff; border-radius: 22px; padding: 24px; max-width: 480px; width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
+  }
+
+  /* Parent gate */
+  .gate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .gate-grid button {
+    padding: 16px 0; font-size: 18px; font-weight: 800; border-radius: 12px;
+    border: 2px solid var(--border); background: #fff; cursor: pointer;
+    font-family: inherit;
+  }
+  .gate-grid button:hover { border-color: var(--primary); }
+
+  /* Splash */
+  .splash {
+    text-align: center; padding: 30px 12px;
+  }
+  .splash .em { font-size: 90px; line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 8px 12px rgba(124,58,237,0.3)); }
+  .splash h1 {
+    font-size: 40px; margin: 0 0 6px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; font-weight: 900; letter-spacing: -0.02em;
+  }
+  .splash p { color: var(--ink-soft); margin: 0 0 24px; font-size: 17px; max-width: 420px; margin: 0 auto 24px; }
+  .splash .actions { display: flex; flex-direction: column; gap: 10px; max-width: 280px; margin: 0 auto; }
+
+  /* Footer */
+  .ft { text-align: center; color: var(--ink-soft); font-size: 13px; margin-top: 20px; padding: 10px; }
+  .ft a { color: var(--primary); text-decoration: none; }
+
+  /* Tiny preview avatar in topbar */
+  .mini-av { font-size: 22px; }
+
+  /* Privacy short text */
+  .privacy {
+    font-size: 12px; color: var(--ink-soft); background: #faf5ff;
+    border-radius: 10px; padding: 10px 12px; margin-top: 12px;
+    border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="brand-emoji">🏰</span> Math Quest</div>
+    <div class="who" id="who"></div>
+  </header>
+
+  <main id="screen"></main>
+
+  <div class="ft">Made with ✨ for families. Math practice that feels like an adventure.</div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+/* ============================================================
+   MATH QUEST HUB — Family account + kid profile launcher
+   ============================================================
+   Storage (local-only for now; Firebase wiring comes later):
+     mqhub.parents = { [parentId]: { id, email, passwordHash, familyCode, kids:[kidId,...], rewards:[...] } }
+     mqhub.kids    = { [kidId]:    { id, parentId, name, avatar, theme, grade, pin, boardPos, stars, prizes:[], lastPlayed } }
+     mqhub.session = { parentId, kidId } | null
+   We use family code as a public-friendly identifier so a parent can share it across devices.
+============================================================ */
+const STORE_KEY = 'mqhub_v1';
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultStore();
+    const parsed = JSON.parse(raw);
+    if (!parsed.parents) parsed.parents = {};
+    if (!parsed.kids) parsed.kids = {};
+    if (!parsed.session) parsed.session = null;
+    return parsed;
+  } catch (e) { return defaultStore(); }
+}
+function defaultStore() { return { parents: {}, kids: {}, session: null }; }
+function saveStore() { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+let store = loadStore();
+
+// Simple non-crypto password hash (good enough for local-only stub; Firebase replaces this).
+async function hash(text) {
+  if (window.crypto && window.crypto.subtle) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await window.crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // fallback
+  let h = 0; for (const c of text) { h = ((h << 5) - h) + c.charCodeAt(0); h |= 0; }
+  return String(h);
+}
+
+function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 9); }
+function makeFamilyCode() {
+  // 6-char human-friendly (no confusable chars)
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let out = '';
+  while (out.length < 6) out += chars[Math.floor(Math.random() * chars.length)];
+  // ensure unique
+  if (Object.values(store.parents).some(p => p.familyCode === out)) return makeFamilyCode();
+  return out;
+}
+
+function currentParent() { return store.session?.parentId ? store.parents[store.session.parentId] : null; }
+function currentKid() { return store.session?.kidId ? store.kids[store.session.kidId] : null; }
+function kidsOfParent(pid) { return Object.values(store.kids).filter(k => k.parentId === pid); }
+
+/* Theme definitions */
+const THEMES = {
+  unicorn:  { label: 'Unicorn',  emoji: '🦄', vibe: 'pink', forGender: 'girl' },
+  wizard:   { label: 'Wizard',   emoji: '🧙', vibe: 'purple', forGender: 'boy' },
+  knight:   { label: 'Knight',   emoji: '🛡️', vibe: 'blue', forGender: 'boy' },
+  astronaut:{ label: 'Astronaut',emoji: '🚀', vibe: 'indigo', forGender: 'boy' },
+};
+const GRADES = [
+  { id: 'K', label: 'K',    sub: 'Kinder' },
+  { id: '1', label: '1st',  sub: 'Grade 1' },
+  { id: '2', label: '2nd',  sub: 'Grade 2' },
+  { id: '3', label: '3rd',  sub: 'Grade 3' },
+  { id: '4', label: '4th',  sub: 'Grade 4' },
+  { id: '5', label: '5th',  sub: 'Grade 5' },
+  { id: '6', label: '6th',  sub: 'Grade 6' },
+];
+/* Which themes are wired up to a real game right now (Phase 1) */
+const READY_GAMES = {
+  '1_unicorn': 'https://fearless-church.github.io/princess-math-quest/',
+  '6_wizard':  'https://fearless-church.github.io/math-quest/',
+  '6_knight':  'https://fearless-church.github.io/math-quest/',
+  '6_astronaut': 'https://fearless-church.github.io/math-quest/',
+};
+function gameUrlFor(kid) {
+  const key = kid.grade + '_' + kid.theme;
+  return READY_GAMES[key] || null;
+}
+
+/* ============================================================
+   Router — render based on session state
+============================================================ */
+const screen = document.getElementById('screen');
+const whoEl = document.getElementById('who');
+
+function render() {
+  whoEl.innerHTML = '';
+  const parent = currentParent();
+  const kid = currentKid();
+  if (!parent) { return renderSplash(); }
+  if (kid)     { return renderKidHome(); }
+  return renderParentDashboard();
+}
+
+function renderWho() {
+  const parent = currentParent();
+  const kid = currentKid();
+  if (kid) {
+    whoEl.innerHTML = `
+      <span class="mini-av">${THEMES[kid.theme]?.emoji || '✨'}</span>
+      <span><strong>${escapeHtml(kid.name)}</strong></span>
+      <button class="btn-link" id="btn-switch-kid">Switch kid</button>
+      <button class="btn-link" id="btn-signout-kid">Sign out</button>
+    `;
+    document.getElementById('btn-switch-kid').onclick = () => { store.session.kidId = null; saveStore(); render(); };
+    document.getElementById('btn-signout-kid').onclick = () => { store.session = null; saveStore(); render(); };
+    return;
+  }
+  if (parent) {
+    whoEl.innerHTML = `
+      <span>${escapeHtml(parent.email)}</span>
+      <button class="btn-link" id="btn-signout">Sign out</button>
+    `;
+    document.getElementById('btn-signout').onclick = () => { store.session = null; saveStore(); render(); };
+  }
+}
+
+function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============================================================
+   Splash — sign in or sign up (parent) OR sign in (kid via family code)
+============================================================ */
+function renderSplash() {
+  screen.innerHTML = `
+    <section class="splash">
+      <div class="em">🏰</div>
+      <h1>Math Quest</h1>
+      <p>A magical math adventure for kids — set up by parents, played by kids of every grade.</p>
+      <div class="actions">
+        <button class="btn big" id="btn-parent-signup">I'm a parent — start free</button>
+        <button class="btn ghost big" id="btn-parent-signin">Parent sign in</button>
+        <button class="btn ghost" id="btn-kid-signin">My kid plays here too →</button>
+      </div>
+    </section>
+  `;
+  document.getElementById('btn-parent-signup').onclick = startParentSignup;
+  document.getElementById('btn-parent-signin').onclick = openParentSignin;
+  document.getElementById('btn-kid-signin').onclick = openKidSignin;
+}
+
+/* Parent signup: parent gate → email + password → done */
+function startParentSignup() {
+  // Step 1: parent gate
+  const yearNow = new Date().getFullYear();
+  const min = yearNow - 70, max = yearNow - 18;
+  const decades = [];
+  for (let y = max; y >= min; y -= 10) decades.push(y);
+  openModal(`
+    <h2>👋 Hi grown-up</h2>
+    <p style="color:var(--ink-soft);margin-top:0">Math Quest is built for kids, with grown-ups in charge. Tap the decade you were born in to continue.</p>
+    <div class="gate-grid" id="gate-grid">
+      ${decades.map(d => `<button data-d="${d}">${d}s</button>`).join('')}
+    </div>
+    <div class="row end">
+      <button class="btn ghost small" data-close>Cancel</button>
+    </div>
+  `);
+  document.querySelectorAll('#gate-grid button').forEach(b => {
+    b.onclick = () => {
+      const d = parseInt(b.dataset.d, 10);
+      if (d >= min && d <= max) { closeModal(); openParentSignupForm(); }
+    };
+  });
+}
+function openParentSignupForm() {
+  openModal(`
+    <h2>Create your parent account</h2>
+    <p style="color:var(--ink-soft);margin-top:0">You manage your kids, their grade, themes, and prizes. Kids sign in with their name + PIN.</p>
+    <form id="signup-form">
+      <label class="field"><span>Your email</span><input type="email" id="su-email" required autocomplete="email"></label>
+      <label class="field"><span>Password (8+ characters)</span><input type="password" id="su-pwd" required minlength="8" autocomplete="new-password"></label>
+      <div class="privacy">
+        We store your email, a password hash, your kids' names + PINs, and their math progress. Nothing is shared with anyone outside of Math Quest. No ads. No emails to your kids. You can delete your account anytime.
+      </div>
+      <div class="row end" style="margin-top:14px">
+        <button type="button" class="btn ghost small" data-close>Cancel</button>
+        <button type="submit" class="btn">Create account</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('signup-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('su-email').value.trim().toLowerCase();
+    const pwd   = document.getElementById('su-pwd').value;
+    if (Object.values(store.parents).some(p => p.email === email)) {
+      return alertModal('That email already has an account. Try signing in instead.');
+    }
+    const id = uid('p');
+    const passwordHash = await hash(pwd);
+    const familyCode = makeFamilyCode();
+    store.parents[id] = { id, email, passwordHash, familyCode, rewards: [], createdAt: Date.now() };
+    store.session = { parentId: id, kidId: null };
+    saveStore();
+    closeModal();
+    render();
+    setTimeout(() => openModal(`
+      <h2>🎉 You're in</h2>
+      <p style="color:var(--ink-soft);margin-top:0">This is your family code. Your kid types it on any device to sign in to their game. Save it somewhere safe.</p>
+      <div class="family-code">${familyCode}</div>
+      <p style="font-size:14px;color:var(--ink-soft)">Next, add your kids. Tap a kid's tile to start their adventure.</p>
+      <div class="row end" style="margin-top:14px">
+        <button class="btn" data-close>Got it</button>
+      </div>
+    `), 150);
+  };
+}
+
+function openParentSignin() {
+  openModal(`
+    <h2>Welcome back</h2>
+    <form id="signin-form">
+      <label class="field"><span>Your email</span><input type="email" id="si-email" required autocomplete="email"></label>
+      <label class="field"><span>Password</span><input type="password" id="si-pwd" required autocomplete="current-password"></label>
+      <div class="row end" style="margin-top:6px">
+        <button type="button" class="btn ghost small" data-close>Cancel</button>
+        <button type="submit" class="btn">Sign in</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('signin-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('si-email').value.trim().toLowerCase();
+    const pwd   = document.getElementById('si-pwd').value;
+    const h = await hash(pwd);
+    const parent = Object.values(store.parents).find(p => p.email === email && p.passwordHash === h);
+    if (!parent) return alertModal('Wrong email or password. Try again.');
+    store.session = { parentId: parent.id, kidId: null };
+    saveStore();
+    closeModal();
+    render();
+  };
+}
+
+function openKidSignin() {
+  openModal(`
+    <h2>Hi kid 👋</h2>
+    <p style="color:var(--ink-soft);margin-top:0">Type your family code, then pick your name.</p>
+    <label class="field"><span>Family code</span>
+      <input type="text" id="ks-code" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:0.15em;text-align:center;font-size:22px;font-weight:800">
+    </label>
+    <div class="row end">
+      <button class="btn ghost small" data-close>Cancel</button>
+      <button class="btn" id="ks-go">Next</button>
+    </div>
+  `);
+  document.getElementById('ks-go').onclick = () => {
+    const code = document.getElementById('ks-code').value.trim().toUpperCase();
+    const parent = Object.values(store.parents).find(p => p.familyCode === code);
+    if (!parent) return alertModal('Hmm, no family found with that code. Ask a grown-up to check.');
+    const kids = kidsOfParent(parent.id);
+    if (!kids.length) return alertModal('A grown-up needs to add a kid first.');
+    showKidPicker(parent, kids);
+  };
+}
+function showKidPicker(parent, kids) {
+  openModal(`
+    <h2>Who is playing?</h2>
+    <div class="kid-grid">
+      ${kids.map(k => `
+        <div class="kid-tile" data-kid="${k.id}">
+          <div class="avatar">${THEMES[k.theme]?.emoji || '✨'}</div>
+          <div class="name">${escapeHtml(k.name)}</div>
+          <div class="grade">${GRADES.find(g => g.id === k.grade)?.sub || k.grade}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="row end">
+      <button class="btn ghost small" data-close>Cancel</button>
+    </div>
+  `);
+  document.querySelectorAll('.modal .kid-tile').forEach(t => {
+    t.onclick = () => { askKidPin(parent, store.kids[t.dataset.kid]); };
+  });
+}
+function askKidPin(parent, kid) {
+  openModal(`
+    <h2>Hi, ${escapeHtml(kid.name)} ${THEMES[kid.theme]?.emoji||''}</h2>
+    <p style="color:var(--ink-soft);margin-top:0">Type your 4-number secret</p>
+    <div class="pin-row">
+      <input type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]" class="pin-d">
+      <input type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]" class="pin-d">
+      <input type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]" class="pin-d">
+      <input type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]" class="pin-d">
+    </div>
+    <div class="row end" style="margin-top:14px">
+      <button class="btn ghost small" data-close>Cancel</button>
+      <button class="btn" id="pin-go">Let's go</button>
+    </div>
+  `);
+  const ds = document.querySelectorAll('.pin-d');
+  ds.forEach((d, i) => {
+    d.oninput = () => { if (d.value && i < 3) ds[i+1].focus(); };
+    d.onkeydown = (e) => { if (e.key === 'Backspace' && !d.value && i > 0) ds[i-1].focus(); };
+  });
+  ds[0].focus();
+  document.getElementById('pin-go').onclick = async () => {
+    const pin = Array.from(ds).map(d => d.value).join('');
+    if (pin.length !== 4) return alertModal('Type all 4 numbers.');
+    const h = await hash(pin);
+    if (h !== kid.pin) return alertModal('That secret is not right. Try again.');
+    store.session = { parentId: parent.id, kidId: kid.id };
+    saveStore();
+    closeModal();
+    render();
+  };
+}
+
+/* ============================================================
+   Parent dashboard — kids list, add kid, parent settings
+============================================================ */
+function renderParentDashboard() {
+  renderWho();
+  const parent = currentParent();
+  const kids = kidsOfParent(parent.id);
+  screen.innerHTML = `
+    <section class="card">
+      <h1 class="title">Your family</h1>
+      <p class="tagline">Tap a kid to play their adventure. Tap ⚙️ to change their grade, theme, or PIN.</p>
+
+      <div class="notice info">
+        <strong>Family code:</strong> <span style="font-family:ui-monospace,monospace;letter-spacing:0.1em;font-weight:800">${parent.familyCode}</span>
+        <span style="margin-left:6px">— your kid types this on any new device to sign in.</span>
+      </div>
+
+      <div class="kid-grid">
+        ${kids.map(k => `
+          <div class="kid-tile" data-action="play" data-kid="${k.id}">
+            <div class="avatar">${THEMES[k.theme]?.emoji || '✨'}</div>
+            <div class="name">${escapeHtml(k.name)}</div>
+            <div class="grade">${GRADES.find(g => g.id === k.grade)?.sub || k.grade}</div>
+            <button class="btn ghost small" data-action="settings" data-kid="${k.id}" style="margin-top:6px">⚙️ Edit</button>
+          </div>
+        `).join('')}
+        <div class="kid-tile add" data-action="add">
+          <div class="avatar">＋</div>
+          <div class="name">Add a kid</div>
+          <div class="grade">Set name + grade</div>
+        </div>
+      </div>
+
+      ${kids.length === 0 ? `
+        <div class="empty-state">
+          <div class="icon">🧚</div>
+          <div>No kids yet. Add your first one above.</div>
+        </div>
+      ` : ''}
+    </section>
+
+    <section class="card">
+      <h2>Coming next 🚧</h2>
+      <p class="tagline">Right now Math Quest has solid 1st-grade and 6th-grade adventures built in. Grades K, 2, 3, 4, 5 are on the way — kids set up in those grades will see a "coming soon" message for now.</p>
+      <ul style="color:var(--ink-soft);margin:0;padding-left:20px;line-height:1.8">
+        <li>Board game with prize tiles you set up</li>
+        <li>Knight and Astronaut dress-up for boys</li>
+        <li>Real cross-device accounts (this version works on this device only — you'll be able to switch to real accounts soon)</li>
+      </ul>
+    </section>
+  `;
+
+  screen.querySelectorAll('[data-action="play"]').forEach(t => {
+    t.onclick = (e) => {
+      if (e.target.closest('[data-action="settings"]')) return;
+      const kid = store.kids[t.dataset.kid];
+      launchKid(kid);
+    };
+  });
+  screen.querySelectorAll('[data-action="settings"]').forEach(b => {
+    b.onclick = (e) => { e.stopPropagation(); openKidEditor(store.kids[b.dataset.kid]); };
+  });
+  screen.querySelector('[data-action="add"]').onclick = () => openAddKid();
+}
+
+function openAddKid(existing) {
+  const isNew = !existing;
+  const kid = existing || { name: '', grade: '1', theme: 'unicorn', pin: '' };
+  openModal(`
+    <h2>${isNew ? 'Add a kid' : 'Edit kid'}</h2>
+    <label class="field"><span>Kid's name (or nickname)</span>
+      <input type="text" id="k-name" maxlength="20" value="${escapeHtml(kid.name)}" placeholder="Sparkle">
+    </label>
+
+    <span style="display:block;font-size:14px;font-weight:700;color:var(--ink-soft);margin-bottom:6px">Pick a hero</span>
+    <div class="hero-pick" id="hero-pick" style="margin-bottom:14px">
+      <div class="hero-tile" data-theme="unicorn">
+        <span class="em">🦄</span><div class="label">Unicorn</div><div class="sub">Sparkly & magical</div>
+      </div>
+      <div class="hero-tile" data-theme="wizard">
+        <span class="em">🧙</span><div class="label">Wizard</div><div class="sub">Spells & potions</div>
+      </div>
+      <div class="hero-tile" data-theme="knight">
+        <span class="em">🛡️</span><div class="label">Knight</div><div class="sub">Sword & shield</div>
+      </div>
+      <div class="hero-tile" data-theme="astronaut">
+        <span class="em">🚀</span><div class="label">Astronaut</div><div class="sub">Space explorer</div>
+      </div>
+    </div>
+
+    <span style="display:block;font-size:14px;font-weight:700;color:var(--ink-soft);margin-bottom:6px">Grade</span>
+    <div class="grade-grid" id="grade-grid" style="margin-bottom:14px">
+      ${GRADES.map(g => `<div class="grade-tile" data-grade="${g.id}"><div>${g.label}<small>${g.sub}</small></div></div>`).join('')}
+    </div>
+
+    <label class="field"><span>${isNew ? '4-number PIN (kid\'s secret)' : 'Change PIN (optional)'}</span>
+      <div class="pin-row">
+        <input type="tel" inputmode="numeric" maxlength="1" class="np">
+        <input type="tel" inputmode="numeric" maxlength="1" class="np">
+        <input type="tel" inputmode="numeric" maxlength="1" class="np">
+        <input type="tel" inputmode="numeric" maxlength="1" class="np">
+      </div>
+      <span style="font-size:12px;color:var(--ink-soft);margin-top:6px;display:block">${isNew ? "Your kid types this to log in. Pick something they'll remember." : 'Leave blank to keep their current PIN.'}</span>
+    </label>
+
+    <div class="row between" style="margin-top:14px">
+      ${isNew ? '<span></span>' : `<button class="btn danger small" id="del-kid">🗑 Delete</button>`}
+      <div>
+        <button class="btn ghost small" data-close>Cancel</button>
+        <button class="btn" id="save-kid">${isNew ? 'Add kid' : 'Save'}</button>
+      </div>
+    </div>
+  `);
+
+  let selectedTheme = kid.theme;
+  let selectedGrade = kid.grade;
+  function refreshPicks() {
+    document.querySelectorAll('.modal .hero-tile').forEach(t => t.classList.toggle('selected', t.dataset.theme === selectedTheme));
+    document.querySelectorAll('.modal .grade-tile').forEach(t => t.classList.toggle('selected', t.dataset.grade === selectedGrade));
+  }
+  refreshPicks();
+  document.querySelectorAll('.modal .hero-tile').forEach(t => t.onclick = () => { selectedTheme = t.dataset.theme; refreshPicks(); });
+  document.querySelectorAll('.modal .grade-tile').forEach(t => t.onclick = () => { selectedGrade = t.dataset.grade; refreshPicks(); });
+
+  const np = document.querySelectorAll('.np');
+  np.forEach((d, i) => {
+    d.oninput = () => { if (d.value && i < 3) np[i+1].focus(); };
+    d.onkeydown = (e) => { if (e.key === 'Backspace' && !d.value && i > 0) np[i-1].focus(); };
+  });
+
+  document.getElementById('save-kid').onclick = async () => {
+    const name = document.getElementById('k-name').value.trim();
+    const pin = Array.from(np).map(d => d.value).join('');
+    if (!name) return alertModal('Give your kid a name.');
+    if (isNew && pin.length !== 4) return alertModal('Pick a 4-number PIN.');
+    if (!isNew && pin.length > 0 && pin.length !== 4) return alertModal('PIN must be 4 numbers, or leave blank to keep the old one.');
+    const parent = currentParent();
+    if (isNew) {
+      const id = uid('k');
+      const pinHash = await hash(pin);
+      store.kids[id] = {
+        id, parentId: parent.id, name, theme: selectedTheme, grade: selectedGrade,
+        pin: pinHash, boardPos: 0, stars: 0, prizes: [], createdAt: Date.now()
+      };
+    } else {
+      const k = store.kids[existing.id];
+      k.name = name; k.theme = selectedTheme; k.grade = selectedGrade;
+      if (pin.length === 4) k.pin = await hash(pin);
+    }
+    saveStore();
+    closeModal();
+    render();
+  };
+  if (!isNew) {
+    document.getElementById('del-kid').onclick = () => {
+      if (confirm(`Delete ${kid.name}'s profile? Their progress will be lost.`)) {
+        delete store.kids[existing.id];
+        saveStore();
+        closeModal();
+        render();
+      }
+    };
+  }
+}
+function openKidEditor(kid) { openAddKid(kid); }
+
+/* ============================================================
+   Kid home — when a kid is logged in
+============================================================ */
+function renderKidHome() {
+  renderWho();
+  const kid = currentKid();
+  const theme = THEMES[kid.theme];
+  const grade = GRADES.find(g => g.id === kid.grade);
+  const url = gameUrlFor(kid);
+
+  screen.innerHTML = `
+    <section class="card" style="text-align:center">
+      <div style="font-size:90px;line-height:1;margin:10px 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.15))">${theme.emoji}</div>
+      <h1 class="title">Hi ${escapeHtml(kid.name)}</h1>
+      <p class="tagline">${grade.sub} • ${theme.label} adventure</p>
+
+      ${url ? `
+        <div class="notice good" style="text-align:left">
+          ✨ Your adventure is ready. Tap the big button to play.
+        </div>
+        <button class="btn big full" id="btn-play">Play Math Quest →</button>
+      ` : `
+        <div class="notice" style="text-align:left">
+          🚧 Your ${grade.sub} ${theme.label} adventure is being built right now. Check back soon — or ask a grown-up to pick a different grade for now.
+        </div>
+        <button class="btn ghost big full" id="btn-switch-kid-2">Switch kid</button>
+      `}
+    </section>
+
+    <section class="card">
+      <h2>How to play</h2>
+      <ul style="color:var(--ink-soft);margin:0;padding-left:20px;line-height:1.8;font-size:15px">
+        <li>Tap Play to start your math adventure</li>
+        <li>Earn coins by answering questions</li>
+        <li>Dress up your ${theme.label.toLowerCase()} with the coins you earn</li>
+        <li>Beat each world to win prizes</li>
+      </ul>
+    </section>
+  `;
+
+  if (url) document.getElementById('btn-play').onclick = () => { window.location.href = url; };
+  else document.getElementById('btn-switch-kid-2').onclick = () => { store.session.kidId = null; saveStore(); render(); };
+}
+
+function launchKid(kid) {
+  store.session = { ...store.session, kidId: kid.id };
+  saveStore();
+  render();
+}
+
+/* ============================================================
+   Modal helpers
+============================================================ */
+const modal = document.getElementById('modal');
+const modalInner = document.getElementById('modal-inner');
+function openModal(html) {
+  modalInner.innerHTML = html;
+  modal.classList.add('open');
+  modalInner.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+}
+function closeModal() { modal.classList.remove('open'); }
+modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+function alertModal(msg) {
+  // small inline alert at top of current modal
+  const prev = modalInner.querySelector('.notice.error');
+  if (prev) prev.remove();
+  const n = document.createElement('div');
+  n.className = 'notice error';
+  n.textContent = msg;
+  modalInner.prepend(n);
+  setTimeout(() => { if (n.parentNode) n.remove(); }, 4000);
+}
+
+/* boot */
+render();
+</script>
+</body>
+</html>
