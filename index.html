@@ -235,6 +235,135 @@
     border-radius: 10px; padding: 10px 12px; margin-top: 12px;
     border: 1px solid var(--border);
   }
+
+  /* ======= BOARD GAME ======= */
+  .board-wrap {
+    background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 50%, #ede9fe 100%);
+    border-radius: 22px; padding: 18px 14px; position: relative; overflow: hidden;
+    border: 3px solid #fde68a; box-shadow: inset 0 2px 12px rgba(251,191,36,0.18);
+  }
+  .board-wrap::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(124,58,237,0.08) 0, transparent 30%),
+      radial-gradient(circle at 90% 80%, rgba(236,72,153,0.08) 0, transparent 30%);
+  }
+  .board-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    position: relative; z-index: 1;
+  }
+  .board-tile {
+    aspect-ratio: 1; background: #fff; border-radius: 14px;
+    border: 2px solid rgba(124,58,237,0.18); display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--ink-soft);
+    position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    text-align: center; padding: 4px; min-height: 56px;
+  }
+  .board-tile .tnum { font-size: 11px; color: var(--ink-soft); opacity: 0.6; position: absolute; top: 3px; left: 5px; }
+  .board-tile.prize {
+    background: linear-gradient(135deg, #fef3c7, #fbbf24);
+    border-color: #f59e0b; color: #78350f;
+  }
+  .board-tile.prize .tnum { color: #78350f; opacity: 0.7; }
+  .board-tile.prize .prize-icon { font-size: 22px; line-height: 1; margin-bottom: 2px; }
+  .board-tile.prize .prize-label { font-size: 10px; line-height: 1.15; font-weight: 800; }
+  .board-tile.grand {
+    background: linear-gradient(135deg, #ec4899, #7c3aed);
+    border-color: #7c3aed; color: #fff;
+  }
+  .board-tile.grand .tnum { color: #fff; opacity: 0.8; }
+  .board-tile.grand .prize-icon { font-size: 26px; }
+  .board-tile.grand .prize-label { font-size: 10px; color: #fff; }
+  .board-tile.kid-here { transform: scale(1.08); z-index: 2; box-shadow: 0 0 0 3px var(--primary), 0 6px 16px rgba(124,58,237,0.38); }
+  .board-tile.claimed { opacity: 0.5; }
+  .board-tile.claimed::after { content: '✓'; position: absolute; top: 2px; right: 4px; font-size: 14px; color: var(--good); font-weight: 900; }
+  .kid-piece {
+    font-size: 28px; line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+    animation: bobble 1.4s ease-in-out infinite;
+  }
+  @keyframes bobble {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .rolls-banner {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff; padding: 14px 18px; border-radius: 14px;
+    font-weight: 800; font-size: 18px; text-align: center;
+    box-shadow: 0 6px 18px rgba(124,58,237,0.32); margin: 14px 0;
+  }
+  .rolls-banner .num { font-size: 28px; }
+
+  .die {
+    display: inline-block; width: 80px; height: 80px;
+    background: #fff; border: 3px solid var(--primary);
+    border-radius: 18px; font-size: 50px; font-weight: 900;
+    line-height: 76px; text-align: center; color: var(--primary);
+    box-shadow: 0 6px 18px rgba(124,58,237,0.32);
+  }
+  .die.rolling { animation: dieshake 80ms infinite; }
+  @keyframes dieshake {
+    0% { transform: rotate(-8deg) translateY(0); }
+    50% { transform: rotate(8deg) translateY(-3px); }
+    100% { transform: rotate(-8deg) translateY(0); }
+  }
+
+  .prize-popup {
+    background: linear-gradient(135deg, #fef3c7, #fbbf24);
+    border: 3px solid #f59e0b; border-radius: 18px;
+    padding: 24px 18px; text-align: center; margin: 14px 0;
+    box-shadow: 0 8px 24px rgba(245,158,11,0.32);
+  }
+  .prize-popup.grand {
+    background: linear-gradient(135deg, #ec4899, #7c3aed); color: #fff; border-color: #7c3aed;
+  }
+  .prize-popup .pp-em { font-size: 56px; }
+  .prize-popup .pp-title { font-size: 24px; font-weight: 900; margin: 6px 0; }
+  .prize-popup .pp-text { font-size: 17px; font-weight: 700; line-height: 1.4; }
+
+  /* Parent notif banner */
+  .notif-banner {
+    background: linear-gradient(135deg, #fef3c7, #fbbf24);
+    border: 2px solid #f59e0b; border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 14px;
+    display: flex; gap: 12px; align-items: flex-start;
+    box-shadow: 0 4px 14px rgba(245,158,11,0.22);
+  }
+  .notif-banner .nb-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+  .notif-banner .nb-body { flex: 1; min-width: 0; }
+  .notif-banner .nb-title { font-weight: 800; color: #78350f; font-size: 15px; }
+  .notif-banner .nb-text { font-size: 14px; color: #92400e; margin-top: 2px; }
+  .notif-banner .nb-close {
+    background: rgba(120,53,15,0.1); border: 0; color: #78350f;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    font-size: 18px; font-weight: 900; flex-shrink: 0; font-family: inherit;
+  }
+
+  /* Prize editor on parent dashboard */
+  .prize-list { display: flex; flex-direction: column; gap: 10px; }
+  .prize-row {
+    display: flex; gap: 10px; align-items: center;
+    background: #faf5ff; border: 2px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .prize-row.grand { background: linear-gradient(135deg, #fef3c7, #fce7f3); border-color: #fbbf24; }
+  .prize-row .pr-tile { font-weight: 800; color: var(--primary); min-width: 60px; font-size: 14px; }
+  .prize-row .pr-tile.grand-label { color: #f59e0b; }
+  .prize-row input {
+    flex: 1; padding: 10px 12px; font-size: 15px; border-radius: 10px;
+    border: 2px solid var(--border); background: #fff;
+    font-family: inherit; min-width: 0;
+  }
+
+  /* Bonus roll button for parent */
+  .kid-tile .bonus {
+    background: #fff7ed; border: 1px dashed #fb923c; color: #c2410c;
+    border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+    margin-top: 4px; cursor: pointer; font-family: inherit;
+  }
+  .kid-tile .bonus:hover { background: #ffedd5; }
 </style>
 </head>
 <body>
@@ -334,6 +463,41 @@ function gameUrlFor(kid) {
   const key = kid.grade + '_' + kid.theme;
   return READY_GAMES[key] || null;
 }
+
+/* ============================================================
+   Board game config
+============================================================ */
+const BOARD_SIZE = 20;
+const PRIZE_TILES = [5, 10, 15]; // mini-prize positions
+const GRAND_TILE = 20;            // grand-prize position
+const DEFAULT_PRIZES = {
+  5:  'Pick a snack',
+  10: 'Dollar store treat',
+  15: 'Pick a fun activity',
+  20: 'Grand prize from a grown-up'
+};
+function getBoardConfig(parent) {
+  if (!parent.boardConfig) parent.boardConfig = { tiles: { ...DEFAULT_PRIZES } };
+  if (!parent.boardConfig.tiles) parent.boardConfig.tiles = { ...DEFAULT_PRIZES };
+  // Ensure all tile keys exist (in case of partial saves)
+  [...PRIZE_TILES, GRAND_TILE].forEach(t => {
+    if (!parent.boardConfig.tiles[t]) parent.boardConfig.tiles[t] = DEFAULT_PRIZES[t];
+  });
+  return parent.boardConfig;
+}
+function isPrizeTile(n) { return PRIZE_TILES.includes(n); }
+function isGrandTile(n) { return n === GRAND_TILE; }
+
+/* Migration: ensure each kid has the new fields */
+for (const k of Object.values(store.kids)) {
+  if (typeof k.boardPos !== 'number') k.boardPos = 0;
+  if (typeof k.rolls !== 'number') k.rolls = 1; // start them with 1 freebie
+  if (!Array.isArray(k.claimedPrizes)) k.claimedPrizes = [];
+}
+for (const p of Object.values(store.parents)) {
+  if (!Array.isArray(p.notifs)) p.notifs = [];
+}
+saveStore();
 
 /* ============================================================
    Router — render based on session state
@@ -570,10 +734,36 @@ function renderParentDashboard() {
   renderWho();
   const parent = currentParent();
   const kids = kidsOfParent(parent.id);
+  const board = getBoardConfig(parent);
+  const notifs = parent.notifs || [];
+
   screen.innerHTML = `
+    ${notifs.length > 0 ? `
+      <section class="card" style="padding:18px">
+        <h2 style="margin-bottom:8px">🎉 Prize alerts</h2>
+        <div id="notif-list">
+          ${notifs.map(n => {
+            const k = store.kids[n.kidId];
+            const kname = k ? escapeHtml(k.name) : 'Your kid';
+            return `
+              <div class="notif-banner" data-notif="${n.id}">
+                <div class="nb-icon">${n.isGrand ? '🏆' : '✨'}</div>
+                <div class="nb-body">
+                  <div class="nb-title">${kname} reached ${n.isGrand ? 'the GRAND PRIZE' : 'a prize tile'} (tile ${n.tile})</div>
+                  <div class="nb-text">Prize: <strong>${escapeHtml(n.prize)}</strong></div>
+                </div>
+                <button class="nb-close" data-dismiss="${n.id}" aria-label="Dismiss">×</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <button class="btn ghost small" id="clear-notifs" style="margin-top:8px">Clear all</button>
+      </section>
+    ` : ''}
+
     <section class="card">
       <h1 class="title">Your family</h1>
-      <p class="tagline">Tap a kid to play their adventure. Tap ⚙️ to change their grade, theme, or PIN.</p>
+      <p class="tagline">Tap a kid to open their board. Tap ⚙️ to change their grade, theme, or PIN.</p>
 
       <div class="notice info">
         <strong>Family code:</strong> <span style="font-family:ui-monospace,monospace;letter-spacing:0.1em;font-weight:800">${parent.familyCode}</span>
@@ -586,7 +776,11 @@ function renderParentDashboard() {
             <div class="avatar">${THEMES[k.theme]?.emoji || '✨'}</div>
             <div class="name">${escapeHtml(k.name)}</div>
             <div class="grade">${GRADES.find(g => g.id === k.grade)?.sub || k.grade}</div>
-            <button class="btn ghost small" data-action="settings" data-kid="${k.id}" style="margin-top:6px">⚙️ Edit</button>
+            <div style="font-size:12px;color:var(--ink-soft);font-weight:700">🎲 tile ${k.boardPos||0}/${BOARD_SIZE} • ${k.rolls||0} roll${(k.rolls||0) === 1 ? '' : 's'}</div>
+            <div class="row" style="gap:6px;justify-content:center;margin-top:4px">
+              <button class="btn ghost small" data-action="settings" data-kid="${k.id}">⚙️</button>
+              <button class="bonus" data-bonus="${k.id}">+1 roll</button>
+            </div>
           </div>
         `).join('')}
         <div class="kid-tile add" data-action="add">
@@ -605,12 +799,34 @@ function renderParentDashboard() {
     </section>
 
     <section class="card">
+      <h2>🎲 Board game prizes</h2>
+      <p class="tagline">When your kid lands on a prize tile, this is what they win. Same prizes for all your kids.</p>
+      <div class="prize-list" id="prize-list">
+        ${PRIZE_TILES.map(t => `
+          <div class="prize-row">
+            <div class="pr-tile">✨ Tile ${t}</div>
+            <input type="text" data-prize-tile="${t}" value="${escapeHtml(board.tiles[t] || DEFAULT_PRIZES[t])}" maxlength="60">
+          </div>
+        `).join('')}
+        <div class="prize-row grand">
+          <div class="pr-tile grand-label">🏆 Tile ${GRAND_TILE}</div>
+          <input type="text" data-prize-tile="${GRAND_TILE}" value="${escapeHtml(board.tiles[GRAND_TILE] || DEFAULT_PRIZES[GRAND_TILE])}" maxlength="60">
+        </div>
+      </div>
+      <button class="btn small" id="save-prizes" style="margin-top:10px">Save prizes</button>
+      <span id="prizes-saved" style="font-size:14px;color:var(--good);margin-left:10px;font-weight:700;display:none">✓ Saved</span>
+      <div style="font-size:13px;color:var(--ink-soft);margin-top:14px;line-height:1.5">
+        <strong>How rolls work:</strong> kids start with 1 free roll. They earn extra rolls by tapping “I beat a level” on their board, or you can give bonus rolls with the +1 button on each kid tile.
+      </div>
+      <button class="btn ghost small" id="reset-board" style="margin-top:12px">🔄 Reset all kids to tile 0</button>
+    </section>
+
+    <section class="card">
       <h2>Coming next 🚧</h2>
-      <p class="tagline">Right now Math Quest has solid 1st-grade and 6th-grade adventures built in. Grades K, 2, 3, 4, 5 are on the way — kids set up in those grades will see a "coming soon" message for now.</p>
       <ul style="color:var(--ink-soft);margin:0;padding-left:20px;line-height:1.8">
-        <li>Board game with prize tiles you set up</li>
-        <li>Knight and Astronaut dress-up for boys</li>
-        <li>Real cross-device accounts (this version works on this device only — you'll be able to switch to real accounts soon)</li>
+        <li>Grades K, 2, 3, 4, 5 question banks</li>
+        <li>Separate Knight and Astronaut dress-up for boys</li>
+        <li>Real cross-device accounts (this version syncs to this device only — sharing the family code works on the same browser)</li>
       </ul>
     </section>
   `;
@@ -618,6 +834,7 @@ function renderParentDashboard() {
   screen.querySelectorAll('[data-action="play"]').forEach(t => {
     t.onclick = (e) => {
       if (e.target.closest('[data-action="settings"]')) return;
+      if (e.target.closest('[data-bonus]')) return;
       const kid = store.kids[t.dataset.kid];
       launchKid(kid);
     };
@@ -625,7 +842,62 @@ function renderParentDashboard() {
   screen.querySelectorAll('[data-action="settings"]').forEach(b => {
     b.onclick = (e) => { e.stopPropagation(); openKidEditor(store.kids[b.dataset.kid]); };
   });
-  screen.querySelector('[data-action="add"]').onclick = () => openAddKid();
+  screen.querySelectorAll('[data-bonus]').forEach(b => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const kid = store.kids[b.dataset.bonus];
+      kid.rolls = (kid.rolls || 0) + 1;
+      saveStore();
+      renderParentDashboard();
+    };
+  });
+  screen.querySelectorAll('[data-dismiss]').forEach(b => {
+    b.onclick = () => {
+      parent.notifs = (parent.notifs || []).filter(n => n.id !== b.dataset.dismiss);
+      saveStore();
+      renderParentDashboard();
+    };
+  });
+  const clearBtn = document.getElementById('clear-notifs');
+  if (clearBtn) clearBtn.onclick = () => { parent.notifs = []; saveStore(); renderParentDashboard(); };
+
+  const addTile = screen.querySelector('[data-action="add"]');
+  if (addTile) addTile.onclick = () => openAddKid();
+
+  const saveBtn = document.getElementById('save-prizes');
+  if (saveBtn) saveBtn.onclick = () => {
+    const cfg = getBoardConfig(parent);
+    screen.querySelectorAll('[data-prize-tile]').forEach(inp => {
+      const tile = parseInt(inp.dataset.prizeTile, 10);
+      const val = inp.value.trim();
+      cfg.tiles[tile] = val || DEFAULT_PRIZES[tile];
+    });
+    saveStore();
+    const saved = document.getElementById('prizes-saved');
+    saved.style.display = 'inline';
+    setTimeout(() => { saved.style.display = 'none'; }, 1800);
+  };
+
+  const resetBtn = document.getElementById('reset-board');
+  if (resetBtn) resetBtn.onclick = () => {
+    openConfirm('Reset all kids back to tile 0? They keep their prizes already won, but the board starts over.', () => {
+      kidsOfParent(parent.id).forEach(k => { k.boardPos = 0; k.claimedPrizes = []; k.rolls = 1; });
+      saveStore();
+      renderParentDashboard();
+    });
+  };
+}
+
+function openConfirm(msg, onYes) {
+  openModal(`
+    <h2>Are you sure?</h2>
+    <p class="tagline">${escapeHtml(msg)}</p>
+    <div class="row between" style="margin-top:14px">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn danger" id="confirm-yes">Yes, reset</button>
+    </div>
+  `);
+  document.getElementById('confirm-yes').onclick = () => { closeModal(); onYes(); };
 }
 
 function openAddKid(existing) {
@@ -705,7 +977,7 @@ function openAddKid(existing) {
       const pinHash = await hash(pin);
       store.kids[id] = {
         id, parentId: parent.id, name, theme: selectedTheme, grade: selectedGrade,
-        pin: pinHash, boardPos: 0, stars: 0, prizes: [], createdAt: Date.now()
+        pin: pinHash, boardPos: 0, rolls: 1, claimedPrizes: [], stars: 0, prizes: [], createdAt: Date.now()
       };
     } else {
       const k = store.kids[existing.id];
@@ -738,40 +1010,177 @@ function renderKidHome() {
   const theme = THEMES[kid.theme];
   const grade = GRADES.find(g => g.id === kid.grade);
   const url = gameUrlFor(kid);
+  const parent = store.parents[kid.parentId];
+  const board = getBoardConfig(parent);
+  const pos = kid.boardPos || 0;
+  const reachedEnd = pos >= BOARD_SIZE;
 
   screen.innerHTML = `
     <section class="card" style="text-align:center">
-      <div style="font-size:90px;line-height:1;margin:10px 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.15))">${theme.emoji}</div>
+      <div style="font-size:80px;line-height:1;margin:6px 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.15))">${theme.emoji}</div>
       <h1 class="title">Hi ${escapeHtml(kid.name)}</h1>
       <p class="tagline">${grade.sub} • ${theme.label} adventure</p>
 
       ${url ? `
-        <div class="notice good" style="text-align:left">
-          ✨ Your adventure is ready. Tap the big button to play.
-        </div>
         <button class="btn big full" id="btn-play">Play Math Quest →</button>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:8px">When you beat a level, come back here and tap “I beat a level” to earn a dice roll.</div>
       ` : `
         <div class="notice" style="text-align:left">
-          🚧 Your ${grade.sub} ${theme.label} adventure is being built right now. Check back soon — or ask a grown-up to pick a different grade for now.
+          🚧 Your ${grade.sub} ${theme.label} adventure is being built right now. Check back soon — you can still play the board game below.
         </div>
-        <button class="btn ghost big full" id="btn-switch-kid-2">Switch kid</button>
       `}
     </section>
 
     <section class="card">
-      <h2>How to play</h2>
-      <ul style="color:var(--ink-soft);margin:0;padding-left:20px;line-height:1.8;font-size:15px">
-        <li>Tap Play to start your math adventure</li>
-        <li>Earn coins by answering questions</li>
-        <li>Dress up your ${theme.label.toLowerCase()} with the coins you earn</li>
-        <li>Beat each world to win prizes</li>
-      </ul>
+      <h2>🎲 Your Math Quest board</h2>
+      <p class="tagline">Reach a ✨ prize tile to win a reward set by your grown-up.</p>
+
+      <div id="prize-popup-slot"></div>
+
+      <div class="rolls-banner" id="rolls-banner">
+        ${rollsBannerHtml(kid)}
+      </div>
+
+      <div class="board-wrap">
+        <div class="board-grid" id="board-grid">
+          ${renderBoardTilesHtml(kid, board)}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px">
+        <div class="die" id="die">🎲</div>
+        ${reachedEnd ? `
+          <div class="notice good" style="text-align:center;margin:0">🏆 You reached the end of the board. Ask a grown-up to start a new round.</div>
+        ` : kid.rolls > 0 ? `
+          <button class="btn big full" id="btn-roll">Roll the dice →</button>
+        ` : `
+          <div class="notice" style="text-align:center;margin:0">No rolls left. Beat a level in your math game to earn another roll.</div>
+        `}
+        ${url ? `<button class="btn ghost small" id="btn-earn">✨ I beat a level (+1 roll)</button>` : ''}
+      </div>
     </section>
   `;
 
   if (url) document.getElementById('btn-play').onclick = () => { window.location.href = url; };
-  else document.getElementById('btn-switch-kid-2').onclick = () => { store.session.kidId = null; saveStore(); render(); };
+  const earnBtn = document.getElementById('btn-earn');
+  if (earnBtn) earnBtn.onclick = () => kidEarnRoll();
+  const rollBtn = document.getElementById('btn-roll');
+  if (rollBtn) rollBtn.onclick = () => kidRollDice();
 }
+
+function rollsBannerHtml(kid) {
+  return `Tile <span class="num">${kid.boardPos||0}</span> / ${BOARD_SIZE}
+    • You have <span class="num">${kid.rolls||0}</span> roll${(kid.rolls||0) === 1 ? '' : 's'}`;
+}
+
+function renderBoardTilesHtml(kid, board) {
+  const out = [];
+  for (let n = 1; n <= BOARD_SIZE; n++) {
+    const classes = ['board-tile'];
+    let inner = `<span class="tnum">${n}</span>`;
+    if (isGrandTile(n)) {
+      classes.push('grand');
+      inner += `<div class="prize-icon">🏆</div><div class="prize-label">${escapeHtml(board.tiles[n] || DEFAULT_PRIZES[n])}</div>`;
+    } else if (isPrizeTile(n)) {
+      classes.push('prize');
+      inner += `<div class="prize-icon">✨</div><div class="prize-label">${escapeHtml(board.tiles[n] || DEFAULT_PRIZES[n])}</div>`;
+    } else if (n === kid.boardPos) {
+      // empty
+    }
+    if (kid.claimedPrizes && kid.claimedPrizes.includes(n)) classes.push('claimed');
+    if (n === kid.boardPos) {
+      classes.push('kid-here');
+      inner += `<div class="kid-piece">${THEMES[kid.theme].emoji}</div>`;
+    }
+    out.push(`<div class="${classes.join(' ')}">${inner}</div>`);
+  }
+  return out.join('');
+}
+
+function kidEarnRoll() {
+  const kid = currentKid();
+  if (!kid) return;
+  kid.rolls = (kid.rolls || 0) + 1;
+  saveStore();
+  renderKidHome();
+}
+
+async function kidRollDice() {
+  const kid = currentKid();
+  if (!kid || kid.rolls <= 0 || kid.boardPos >= BOARD_SIZE) return;
+  const die = document.getElementById('die');
+  const rollBtn = document.getElementById('btn-roll');
+  if (rollBtn) rollBtn.disabled = true;
+  die.classList.add('rolling');
+  // shuffle face
+  const faces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  for (let i = 0; i < 12; i++) {
+    die.textContent = faces[Math.floor(Math.random() * faces.length)];
+    await sleep(60);
+  }
+  die.classList.remove('rolling');
+  const roll = 1 + Math.floor(Math.random() * 4); // 1-4 to keep pace nice
+  die.textContent = faces[roll - 1];
+  await sleep(400);
+
+  // animate move tile-by-tile
+  kid.rolls -= 1;
+  const banner = document.getElementById('rolls-banner');
+  if (banner) banner.innerHTML = rollsBannerHtml(kid);
+  for (let step = 0; step < roll; step++) {
+    if (kid.boardPos >= BOARD_SIZE) break;
+    kid.boardPos += 1;
+    saveStore();
+    // refresh just the board + banner, keep die visible
+    const grid = document.getElementById('board-grid');
+    const parent = store.parents[kid.parentId];
+    if (grid) grid.innerHTML = renderBoardTilesHtml(kid, getBoardConfig(parent));
+    if (banner) banner.innerHTML = rollsBannerHtml(kid);
+    await sleep(280);
+  }
+  // check for prize landing
+  const pos = kid.boardPos;
+  const parent = store.parents[kid.parentId];
+  const board = getBoardConfig(parent);
+  if ((isPrizeTile(pos) || isGrandTile(pos)) && !kid.claimedPrizes.includes(pos)) {
+    kid.claimedPrizes.push(pos);
+    const prizeText = board.tiles[pos] || DEFAULT_PRIZES[pos];
+    // create parent notification
+    parent.notifs.unshift({
+      id: uid('n'),
+      kidId: kid.id,
+      tile: pos,
+      prize: prizeText,
+      isGrand: isGrandTile(pos),
+      atMs: Date.now()
+    });
+    // cap to 20
+    if (parent.notifs.length > 20) parent.notifs = parent.notifs.slice(0, 20);
+    saveStore();
+    showKidPrizePopup(pos, prizeText, isGrandTile(pos), kid);
+  } else {
+    // just re-render to update the roll counter
+    renderKidHome();
+  }
+}
+
+function showKidPrizePopup(tile, prizeText, isGrand, kid) {
+  const slot = document.getElementById('prize-popup-slot');
+  if (!slot) return;
+  slot.innerHTML = `
+    <div class="prize-popup ${isGrand ? 'grand' : ''}">
+      <div class="pp-em">${isGrand ? '🏆' : '🎉'}</div>
+      <div class="pp-title">${isGrand ? 'GRAND PRIZE!' : 'You hit a prize tile!'}</div>
+      <div class="pp-text">${escapeHtml(prizeText)}</div>
+      <div style="margin-top:10px;font-size:14px;${isGrand ? 'color:#fff;opacity:0.9' : 'color:#78350f'}">Tell a grown-up — they’ve been notified.</div>
+      <button class="btn ${isGrand ? '' : 'ghost'} small" id="pp-close" style="margin-top:14px">Awesome →</button>
+    </div>
+  `;
+  slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('pp-close').onclick = () => { renderKidHome(); };
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 function launchKid(kid) {
   store.session = { ...store.session, kidId: kid.id };
