@@ -236,56 +236,84 @@
     border: 1px solid var(--border);
   }
 
-  /* ======= BOARD GAME ======= */
+  /* ======= BOARD GAME (themed candyland path) ======= */
   .board-wrap {
-    background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 50%, #ede9fe 100%);
-    border-radius: 22px; padding: 18px 14px; position: relative; overflow: hidden;
-    border: 3px solid #fde68a; box-shadow: inset 0 2px 12px rgba(251,191,36,0.18);
+    border-radius: 22px; padding: 12px; position: relative; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.6);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15), inset 0 2px 12px rgba(255,255,255,0.4);
   }
-  .board-wrap::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background-image:
-      radial-gradient(circle at 10% 20%, rgba(124,58,237,0.08) 0, transparent 30%),
-      radial-gradient(circle at 90% 80%, rgba(236,72,153,0.08) 0, transparent 30%);
+  .board-wrap.theme-unicorn   { background: linear-gradient(180deg, #ffe4f1 0%, #f3e8ff 50%, #dbeafe 100%); border-color: #f9a8d4; }
+  .board-wrap.theme-wizard    { background: linear-gradient(180deg, #312e81 0%, #4c1d95 50%, #1e1b4b 100%); border-color: #fbbf24; }
+  .board-wrap.theme-knight    { background: linear-gradient(180deg, #fde68a 0%, #fcd34d 30%, #84cc16 70%, #4d7c0f 100%); border-color: #92400e; }
+  .board-wrap.theme-astronaut { background: linear-gradient(180deg, #0c0a1f 0%, #1e1b4b 50%, #4c1d95 100%); border-color: #60a5fa; }
+
+  .board-svg { display: block; width: 100%; height: auto; }
+
+  /* Path styles */
+  .path-stroke, .path-stroke-2 {
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
   }
-  .board-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-    position: relative; z-index: 1;
+  .path-stroke {
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));
   }
-  .board-tile {
-    aspect-ratio: 1; background: #fff; border-radius: 14px;
-    border: 2px solid rgba(124,58,237,0.18); display: flex;
-    flex-direction: column; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; color: var(--ink-soft);
-    position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    text-align: center; padding: 4px; min-height: 56px;
+  .theme-unicorn .path-stroke   { stroke: #f9a8d4; stroke-width: 26; }
+  .theme-unicorn .path-stroke-2 { stroke: #fff; stroke-width: 4; stroke-dasharray: 6 8; }
+  .theme-wizard .path-stroke    { stroke: #6d28d9; stroke-width: 26; }
+  .theme-wizard .path-stroke-2  { stroke: #c4b5fd; stroke-width: 4; stroke-dasharray: 6 8; }
+  .theme-knight .path-stroke    { stroke: #78350f; stroke-width: 26; }
+  .theme-knight .path-stroke-2  { stroke: #fde68a; stroke-width: 3; stroke-dasharray: 4 10; }
+  .theme-astronaut .path-stroke   { stroke: #1e3a8a; stroke-width: 26; }
+  .theme-astronaut .path-stroke-2 { stroke: #60a5fa; stroke-width: 3; stroke-dasharray: 4 10; }
+
+  /* Tile dots */
+  .tile-dot {
+    transition: transform 200ms;
   }
-  .board-tile .tnum { font-size: 11px; color: var(--ink-soft); opacity: 0.6; position: absolute; top: 3px; left: 5px; }
-  .board-tile.prize {
-    background: linear-gradient(135deg, #fef3c7, #fbbf24);
-    border-color: #f59e0b; color: #78350f;
-  }
-  .board-tile.prize .tnum { color: #78350f; opacity: 0.7; }
-  .board-tile.prize .prize-icon { font-size: 22px; line-height: 1; margin-bottom: 2px; }
-  .board-tile.prize .prize-label { font-size: 10px; line-height: 1.15; font-weight: 800; }
-  .board-tile.grand {
-    background: linear-gradient(135deg, #ec4899, #7c3aed);
-    border-color: #7c3aed; color: #fff;
-  }
-  .board-tile.grand .tnum { color: #fff; opacity: 0.8; }
-  .board-tile.grand .prize-icon { font-size: 26px; }
-  .board-tile.grand .prize-label { font-size: 10px; color: #fff; }
-  .board-tile.kid-here { transform: scale(1.08); z-index: 2; box-shadow: 0 0 0 3px var(--primary), 0 6px 16px rgba(124,58,237,0.38); }
-  .board-tile.claimed { opacity: 0.5; }
-  .board-tile.claimed::after { content: '✓'; position: absolute; top: 2px; right: 4px; font-size: 14px; color: var(--good); font-weight: 900; }
-  .kid-piece {
-    font-size: 28px; line-height: 1;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+  .tile-dot .tile-bg { fill: #fff; stroke: rgba(0,0,0,0.18); stroke-width: 1.5; }
+  .tile-dot .tile-num { font-family: -apple-system, system-ui, sans-serif; font-weight: 800; font-size: 11px; fill: rgba(0,0,0,0.55); text-anchor: middle; dominant-baseline: middle; }
+  .theme-wizard .tile-dot .tile-bg, .theme-astronaut .tile-dot .tile-bg { fill: rgba(255,255,255,0.85); }
+
+  .tile-dot.prize .tile-bg { fill: #fbbf24; stroke: #b45309; stroke-width: 2; }
+  .tile-dot.prize .tile-num { fill: #78350f; }
+  .tile-dot.grand .tile-bg { fill: url(#grand-grad); stroke: #fff; stroke-width: 3; }
+  .tile-dot.grand .tile-num { fill: #fff; }
+  .tile-dot.claimed .tile-bg { opacity: 0.55; }
+
+  /* Kid piece on path */
+  .kid-on-path {
+    font-size: 44px; text-anchor: middle; dominant-baseline: middle;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4));
+    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
     animation: bobble 1.4s ease-in-out infinite;
+    pointer-events: none;
   }
   @keyframes bobble {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
+    50% { transform: translateY(-4px); }
+  }
+
+  /* Scenery decorations */
+  .scenery {
+    font-size: 32px; text-anchor: middle; dominant-baseline: middle;
+    opacity: 0.95; pointer-events: none;
+  }
+  .scenery.lg { font-size: 56px; }
+  .scenery.sm { font-size: 22px; opacity: 0.7; }
+  .scenery.dim { opacity: 0.5; }
+
+  /* Prize labels next to tiles */
+  .prize-tag {
+    font-family: -apple-system, system-ui, sans-serif; font-weight: 700;
+    font-size: 10px; text-anchor: middle; dominant-baseline: middle;
+    fill: #1e1138;
+  }
+  .theme-wizard .prize-tag, .theme-astronaut .prize-tag { fill: #fef3c7; }
+  .prize-tag-bg {
+    fill: rgba(255,255,255,0.92); stroke: rgba(0,0,0,0.15); stroke-width: 1;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+  }
+  .theme-wizard .prize-tag-bg, .theme-astronaut .prize-tag-bg {
+    fill: rgba(30,17,56,0.75); stroke: rgba(255,255,255,0.3);
   }
 
   .rolls-banner {
@@ -1041,10 +1069,8 @@ function renderKidHome() {
         ${rollsBannerHtml(kid)}
       </div>
 
-      <div class="board-wrap">
-        <div class="board-grid" id="board-grid">
-          ${renderBoardTilesHtml(kid, board)}
-        </div>
+      <div class="board-wrap theme-${kid.theme}" id="board-wrap">
+        ${renderBoardSvg(kid, board)}
       </div>
 
       <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px">
@@ -1073,28 +1099,214 @@ function rollsBannerHtml(kid) {
     • You have <span class="num">${kid.rolls||0}</span> roll${(kid.rolls||0) === 1 ? '' : 's'}`;
 }
 
-function renderBoardTilesHtml(kid, board) {
-  const out = [];
+/* ============================================================
+   Themed board geometry (snake / candyland path)
+============================================================ */
+const BOARD_VW = 500, BOARD_VH = 920;
+/* Snake layout: row 4 (bottom) = tiles 1-5 L→R; row 3 = 6-10 R→L; row 2 = 11-15 L→R; row 1 (top) = 16-20 R→L.
+   Destination art sits above row 1. */
+const ROW_YS = [780, 600, 420, 240]; // tile 1-5 row, 6-10 row, 11-15 row, 16-20 row
+const COL_XS = [70, 165, 250, 335, 430];
+function tileXY(n) {
+  const idx = n - 1;             // 0..19
+  const row = Math.floor(idx/5); // 0..3
+  const colIndex = idx % 5;
+  // alternate direction: row 0 (tiles 1-5) goes L→R, row 1 goes R→L, etc.
+  const col = (row % 2 === 0) ? colIndex : (4 - colIndex);
+  return { x: COL_XS[col], y: ROW_YS[row] };
+}
+
+/* Build the SVG path string that connects tile 1 → 2 → ... → 20 with smooth curves at row-ends. */
+function buildBoardPath() {
+  let d = '';
   for (let n = 1; n <= BOARD_SIZE; n++) {
-    const classes = ['board-tile'];
-    let inner = `<span class="tnum">${n}</span>`;
-    if (isGrandTile(n)) {
-      classes.push('grand');
-      inner += `<div class="prize-icon">🏆</div><div class="prize-label">${escapeHtml(board.tiles[n] || DEFAULT_PRIZES[n])}</div>`;
-    } else if (isPrizeTile(n)) {
-      classes.push('prize');
-      inner += `<div class="prize-icon">✨</div><div class="prize-label">${escapeHtml(board.tiles[n] || DEFAULT_PRIZES[n])}</div>`;
-    } else if (n === kid.boardPos) {
-      // empty
+    const p = tileXY(n);
+    if (n === 1) { d += `M ${p.x} ${p.y}`; }
+    else {
+      const prev = tileXY(n-1);
+      // Same row → straight line. Row change → curve.
+      if (prev.y === p.y) {
+        d += ` L ${p.x} ${p.y}`;
+      } else {
+        // S-curve around the row-end
+        const cx = (prev.x + p.x) / 2;
+        d += ` C ${prev.x} ${prev.y - 90}, ${p.x} ${prev.y - 90}, ${p.x} ${p.y}`;
+        // (cx unused but kept for clarity)
+      }
     }
-    if (kid.claimedPrizes && kid.claimedPrizes.includes(n)) classes.push('claimed');
-    if (n === kid.boardPos) {
-      classes.push('kid-here');
-      inner += `<div class="kid-piece">${THEMES[kid.theme].emoji}</div>`;
-    }
-    out.push(`<div class="${classes.join(' ')}">${inner}</div>`);
   }
-  return out.join('');
+  return d;
+}
+
+/* Per-theme scenery: destination art + scattered decorations. */
+const THEME_SCENERY = {
+  unicorn: {
+    destinationTitle: 'Sparkle Castle',
+    destination: (gx, gy) => `
+      <text class="scenery lg" x="${gx}" y="${gy-20}">🏰</text>
+      <text class="scenery" x="${gx-65}" y="${gy-10}">✨</text>
+      <text class="scenery" x="${gx+65}" y="${gy-10}">✨</text>
+      <text class="scenery" x="${gx-90}" y="${gy+30}">🌈</text>
+      <text class="scenery" x="${gx+90}" y="${gy+30}">☁️</text>
+    `,
+    scatter: [
+      ['☁️', 60, 200, 'sm'], ['☁️', 440, 280, 'sm'],
+      ['🌸', 30, 460, ''], ['🌸', 470, 380, 'sm'],
+      ['🧚', 55, 660, ''], ['✨', 470, 580, ''],
+      ['🌈', 470, 740, 'sm'], ['💎', 40, 820, 'sm'],
+      ['🌺', 470, 870, 'sm']
+    ],
+    prizeIcon: { 5: '🍭', 10: '🍰', 15: '🎠' },
+    grandIcon: '🏆',
+    startLabel: 'Start'
+  },
+  wizard: {
+    destinationTitle: 'Wizard’s Tower',
+    destination: (gx, gy) => `
+      <text class="scenery lg" x="${gx}" y="${gy-20}">🗼</text>
+      <text class="scenery" x="${gx-70}" y="${gy-15}">✨</text>
+      <text class="scenery" x="${gx+70}" y="${gy-15}">⭐</text>
+      <text class="scenery" x="${gx-90}" y="${gy+30}">🌙</text>
+      <text class="scenery" x="${gx+90}" y="${gy+30}">⚡</text>
+    `,
+    scatter: [
+      ['✨', 60, 200, 'sm'], ['⭐', 440, 280, 'sm'],
+      ['📖', 30, 460, ''], ['🧪', 470, 380, ''],
+      ['🔮', 55, 660, ''], ['🕯️', 460, 580, 'sm'],
+      ['⭐', 470, 740, 'sm'], ['✨', 40, 820, 'sm'],
+      ['🍂', 470, 870, 'sm']
+    ],
+    prizeIcon: { 5: '🧪', 10: '📜', 15: '🔮' },
+    grandIcon: '🏆',
+    startLabel: 'Start'
+  },
+  knight: {
+    destinationTitle: 'Dragon’s Castle',
+    destination: (gx, gy) => `
+      <text class="scenery lg" x="${gx}" y="${gy-20}">🏰</text>
+      <text class="scenery" x="${gx-70}" y="${gy-15}">🐉</text>
+      <text class="scenery" x="${gx+70}" y="${gy-15}">🔥</text>
+      <text class="scenery" x="${gx-90}" y="${gy+30}">⚔️</text>
+      <text class="scenery" x="${gx+90}" y="${gy+30}">🛡️</text>
+    `,
+    scatter: [
+      ['☁️', 60, 200, 'sm'], ['🐦', 440, 280, 'sm'],
+      ['🌲', 30, 460, ''], ['⚔️', 470, 380, ''],
+      ['🛡️', 55, 660, ''], ['🎯', 470, 580, 'sm'],
+      ['🌲', 470, 740, 'sm'], ['🕯️', 40, 820, 'sm'],
+      ['🌿', 470, 870, 'sm']
+    ],
+    prizeIcon: { 5: '💰', 10: '🐉', 15: '🧙' },
+    grandIcon: '🏆',
+    startLabel: 'Start'
+  },
+  astronaut: {
+    destinationTitle: 'Galaxy Goal',
+    destination: (gx, gy) => `
+      <text class="scenery lg" x="${gx}" y="${gy-20}">🌌</text>
+      <text class="scenery" x="${gx-70}" y="${gy-15}">🪐</text>
+      <text class="scenery" x="${gx+70}" y="${gy-15}">🛸</text>
+      <text class="scenery" x="${gx-90}" y="${gy+30}">⭐</text>
+      <text class="scenery" x="${gx+90}" y="${gy+30}">☄️</text>
+    `,
+    scatter: [
+      ['⭐', 60, 200, 'sm'], ['⭐', 440, 280, 'sm'],
+      ['🌕', 30, 460, ''], ['☄️', 470, 380, ''],
+      ['🪐', 55, 660, ''], ['⭐', 460, 580, 'sm'],
+      ['🛸', 470, 740, 'sm'], ['⭐', 40, 820, 'sm'],
+      ['👽', 470, 870, 'sm']
+    ],
+    prizeIcon: { 5: '🛸', 10: '☄️', 15: '🪐' },
+    grandIcon: '🏆',
+    startLabel: 'Launchpad'
+  },
+};
+
+function renderBoardSvg(kid, board) {
+  const theme = kid.theme;
+  const scenery = THEME_SCENERY[theme] || THEME_SCENERY.unicorn;
+  const destX = COL_XS[Math.floor((4 - ((BOARD_SIZE - 1) % 5))%5)]; // destination above tile 20
+  // tile 20 is the last in row 4 going R→L starting from col 4 → so tile 20 is at COL_XS[0]
+  const t20 = tileXY(BOARD_SIZE);
+  const destAnchorX = t20.x; // center above tile 20
+  const destAnchorY = 110;
+
+  // Build path
+  const pathD = buildBoardPath();
+
+  // Build tile dots
+  const tilesHtml = [];
+  for (let n = 1; n <= BOARD_SIZE; n++) {
+    const p = tileXY(n);
+    const isPrize = isPrizeTile(n);
+    const isGrand = isGrandTile(n);
+    const claimed = kid.claimedPrizes && kid.claimedPrizes.includes(n);
+    const cls = ['tile-dot'];
+    if (isPrize) cls.push('prize');
+    if (isGrand) cls.push('grand');
+    if (claimed) cls.push('claimed');
+    const r = isGrand ? 26 : (isPrize ? 22 : 17);
+    let inner = `
+      <circle class="tile-bg" cx="${p.x}" cy="${p.y}" r="${r}"></circle>
+      <text class="tile-num" x="${p.x}" y="${p.y + 1}">${n}</text>
+    `;
+    if (isPrize) {
+      const icon = scenery.prizeIcon[n] || '✨';
+      inner = `
+        <text class="scenery" x="${p.x}" y="${p.y - 32}" style="font-size:28px">${icon}</text>
+        ${inner}
+      `;
+      // prize label tag below
+      const lbl = (board.tiles[n] || DEFAULT_PRIZES[n]).slice(0, 28);
+      const w = Math.max(60, lbl.length * 5.5 + 12);
+      inner += `
+        <rect class="prize-tag-bg" x="${p.x - w/2}" y="${p.y + 26}" width="${w}" height="18" rx="9"></rect>
+        <text class="prize-tag" x="${p.x}" y="${p.y + 36}">${escapeHtml(lbl)}</text>
+      `;
+    } else if (isGrand) {
+      const lbl = (board.tiles[n] || DEFAULT_PRIZES[n]).slice(0, 28);
+      const w = Math.max(60, lbl.length * 5.5 + 12);
+      inner += `
+        <rect class="prize-tag-bg" x="${p.x - w/2}" y="${p.y + 32}" width="${w}" height="18" rx="9"></rect>
+        <text class="prize-tag" x="${p.x}" y="${p.y + 42}">${escapeHtml(lbl)}</text>
+      `;
+    }
+    tilesHtml.push(`<g class="${cls.join(' ')}">${inner}</g>`);
+  }
+
+  // Build scatter
+  const scatterHtml = scenery.scatter.map(([emoji, x, y, size]) =>
+    `<text class="scenery ${size}" x="${x}" y="${y}">${emoji}</text>`
+  ).join('');
+
+  // Kid piece position
+  const kp = kid.boardPos > 0 ? tileXY(kid.boardPos) : (() => { const s = tileXY(1); return { x: s.x - 50, y: s.y }; })();
+
+  // Start marker (only if boardPos === 0)
+  const startMarkerHtml = kid.boardPos === 0 ? `
+    <g>
+      <circle cx="${kp.x}" cy="${kp.y}" r="22" fill="#fff" stroke="rgba(0,0,0,0.2)" stroke-width="2" stroke-dasharray="4 4"></circle>
+      <text class="scenery sm" x="${kp.x}" y="${kp.y + 38}" style="font-weight:800;font-size:11px;fill:#1e1138">${scenery.startLabel}</text>
+    </g>
+  ` : '';
+
+  return `
+    <svg class="board-svg" viewBox="0 0 ${BOARD_VW} ${BOARD_VH}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grand-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ec4899"></stop>
+          <stop offset="1" stop-color="#7c3aed"></stop>
+        </linearGradient>
+      </defs>
+      ${scatterHtml}
+      ${scenery.destination(destAnchorX, destAnchorY)}
+      <path class="path-stroke" d="${pathD}"></path>
+      <path class="path-stroke-2" d="${pathD}"></path>
+      ${tilesHtml.join('')}
+      ${startMarkerHtml}
+      <text class="kid-on-path" id="kid-piece" x="${kp.x}" y="${kp.y - 8}">${THEMES[kid.theme].emoji}</text>
+    </svg>
+  `;
 }
 
 function kidEarnRoll() {
@@ -1131,12 +1343,15 @@ async function kidRollDice() {
     if (kid.boardPos >= BOARD_SIZE) break;
     kid.boardPos += 1;
     saveStore();
-    // refresh just the board + banner, keep die visible
-    const grid = document.getElementById('board-grid');
-    const parent = store.parents[kid.parentId];
-    if (grid) grid.innerHTML = renderBoardTilesHtml(kid, getBoardConfig(parent));
+    // move the kid piece via SVG attr updates
+    const piece = document.getElementById('kid-piece');
+    if (piece) {
+      const p = tileXY(kid.boardPos);
+      piece.setAttribute('x', p.x);
+      piece.setAttribute('y', p.y - 8);
+    }
     if (banner) banner.innerHTML = rollsBannerHtml(kid);
-    await sleep(280);
+    await sleep(320);
   }
   // check for prize landing
   const pos = kid.boardPos;
