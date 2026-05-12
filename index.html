@@ -351,6 +351,74 @@
   .prize-popup .pp-title { font-size: 24px; font-weight: 900; margin: 6px 0; }
   .prize-popup .pp-text { font-size: 17px; font-weight: 700; line-height: 1.4; }
 
+  /* Coin pill */
+  .coin-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    color: #78350f; font-weight: 800; font-size: 15px;
+    border: 2px solid #b45309; border-radius: 999px;
+    padding: 5px 14px; margin: 4px 0 12px;
+    box-shadow: 0 3px 8px rgba(180,83,9,0.22);
+  }
+  .coin-pill .num { font-size: 17px; }
+
+  /* Dress-up screen */
+  .dress-stage {
+    border-radius: 22px; padding: 14px;
+    background: #f4f6fa;
+    text-align: center; position: relative;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .dress-stage.theme-unicorn   { background: linear-gradient(180deg, #ffe1f1 0%, #d6e8ff 100%); }
+  .dress-stage.theme-wizard    { background: linear-gradient(180deg, #1e1b4b 0%, #4c1d95 100%); }
+  .dress-stage.theme-knight    { background: linear-gradient(180deg, #fef3c7 0%, #86efac 100%); }
+  .dress-stage.theme-astronaut { background: linear-gradient(180deg, #0c1442 0%, #4338ca 100%); }
+  .dress-stage .character { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; }
+
+  .slot-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; margin: 14px 0 10px; }
+  .slot-tab {
+    flex-shrink: 0; padding: 8px 14px; border-radius: 12px;
+    background: #fff; border: 2px solid #e5e7eb; cursor: pointer;
+    font-weight: 700; font-size: 14px; color: var(--ink-soft);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .slot-tab.active { border-color: #6d28d9; background: #f5f3ff; color: #6d28d9; }
+  .slot-tab .em { font-size: 18px; }
+
+  .item-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 4px;
+  }
+  .item-card {
+    position: relative; border: 2px solid #e5e7eb; border-radius: 14px;
+    background: #fff; padding: 10px 6px 8px; text-align: center;
+    cursor: pointer; transition: transform 120ms;
+  }
+  .item-card:active { transform: scale(0.96); }
+  .item-card.equipped { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.18); }
+  .item-card.locked { opacity: 0.78; }
+  .item-card .ic-em { font-size: 32px; line-height: 1; }
+  .item-card .ic-name { font-size: 11px; font-weight: 700; color: var(--ink); margin-top: 4px; line-height: 1.15; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+  .item-card .ic-cost {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 800; color: #78350f;
+    background: #fde68a; border-radius: 999px; padding: 2px 8px; margin-top: 4px;
+  }
+  .item-card.equipped .ic-cost { background: #d1fae5; color: #065f46; }
+  .item-card.owned .ic-cost::before { content: '✓ '; }
+  .item-card .ic-lock { position: absolute; top: 4px; right: 4px; font-size: 14px; }
+
+  .dress-toast {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: 24px; background: #111827; color: #fff;
+    padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    z-index: 1000; opacity: 0; transition: opacity 200ms, transform 200ms;
+    pointer-events: none;
+  }
+  .dress-toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+  .dress-toast.bad { background: #be123c; }
+
   /* Parent notif banner */
   .notif-banner {
     background: linear-gradient(135deg, #fef3c7, #fbbf24);
@@ -521,6 +589,9 @@ for (const k of Object.values(store.kids)) {
   if (typeof k.boardPos !== 'number') k.boardPos = 0;
   if (typeof k.rolls !== 'number') k.rolls = 1; // start them with 1 freebie
   if (!Array.isArray(k.claimedPrizes)) k.claimedPrizes = [];
+  if (typeof k.coins !== 'number') k.coins = 50;
+  if (!Array.isArray(k.wardrobe)) k.wardrobe = [];
+  if (!k.outfit || typeof k.outfit !== 'object') k.outfit = {};
 }
 for (const p of Object.values(store.parents)) {
   if (!Array.isArray(p.notifs)) p.notifs = [];
@@ -1005,7 +1076,7 @@ function openAddKid(existing) {
       const pinHash = await hash(pin);
       store.kids[id] = {
         id, parentId: parent.id, name, theme: selectedTheme, grade: selectedGrade,
-        pin: pinHash, boardPos: 0, rolls: 1, claimedPrizes: [], stars: 0, prizes: [], createdAt: Date.now()
+        pin: pinHash, boardPos: 0, rolls: 1, claimedPrizes: [], stars: 0, prizes: [], coins: 50, wardrobe: [], outfit: {}, createdAt: Date.now()
       };
     } else {
       const k = store.kids[existing.id];
@@ -1049,14 +1120,18 @@ function renderKidHome() {
       <h1 class="title">Hi ${escapeHtml(kid.name)}</h1>
       <p class="tagline">${grade.sub} • ${theme.label} adventure</p>
 
+      <div class="coin-pill" id="coin-pill">🪙 <span class="num">${kid.coins||0}</span> coins</div>
+
       ${url ? `
         <button class="btn big full" id="btn-play">Play Math Quest →</button>
-        <div style="font-size:13px;color:var(--ink-soft);margin-top:8px">When you beat a level, come back here and tap “I beat a level” to earn a dice roll.</div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:8px">When you beat a level, come back here and tap “I beat a level” to earn a dice roll + 5 coins.</div>
       ` : `
         <div class="notice" style="text-align:left">
           🚧 Your ${grade.sub} ${theme.label} adventure is being built right now. Check back soon — you can still play the board game below.
         </div>
       `}
+
+      <button class="btn ghost full" id="btn-dressup" style="margin-top:10px">✨ Dress up your ${theme.label.toLowerCase()} →</button>
     </section>
 
     <section class="card">
@@ -1092,6 +1167,8 @@ function renderKidHome() {
   if (earnBtn) earnBtn.onclick = () => kidEarnRoll();
   const rollBtn = document.getElementById('btn-roll');
   if (rollBtn) rollBtn.onclick = () => kidRollDice();
+  const dressBtn = document.getElementById('btn-dressup');
+  if (dressBtn) dressBtn.onclick = () => renderDressup();
 }
 
 function rollsBannerHtml(kid) {
@@ -1313,6 +1390,7 @@ function kidEarnRoll() {
   const kid = currentKid();
   if (!kid) return;
   kid.rolls = (kid.rolls || 0) + 1;
+  kid.coins = (kid.coins || 0) + 5;
   saveStore();
   renderKidHome();
 }
@@ -1359,6 +1437,7 @@ async function kidRollDice() {
   const board = getBoardConfig(parent);
   if ((isPrizeTile(pos) || isGrandTile(pos)) && !kid.claimedPrizes.includes(pos)) {
     kid.claimedPrizes.push(pos);
+    kid.coins = (kid.coins || 0) + (isGrandTile(pos) ? 100 : 20);
     const prizeText = board.tiles[pos] || DEFAULT_PRIZES[pos];
     // create parent notification
     parent.notifs.unshift({
@@ -1425,6 +1504,599 @@ function alertModal(msg) {
   n.textContent = msg;
   modalInner.prepend(n);
   setTimeout(() => { if (n.parentNode) n.remove(); }, 4000);
+}
+
+/* ============================================================
+   DRESS-UP — wardrobes, character builders, screen
+============================================================ */
+
+/* Wardrobe schema:
+   { id, slot, name, emoji, cost, color, accent }
+   Slot ids per theme — kept short. First item per slot (cost 0) is the free starter. */
+
+const WARDROBES = {
+  knight: [
+    // helmet
+    { id:'k_helm_iron',  slot:'helmet', name:'Iron Helm',     emoji:'⛑️', cost:0,   color:'#9ca3af', accent:'#4b5563' },
+    { id:'k_helm_gold',  slot:'helmet', name:'Gold Helm',     emoji:'✨', cost:80,  color:'#fbbf24', accent:'#b45309' },
+    { id:'k_helm_plume', slot:'helmet', name:'Red Plume',     emoji:'🪶', cost:120, color:'#c0c4cc', accent:'#dc2626' },
+    { id:'k_helm_horns', slot:'helmet', name:'Horned Helm',   emoji:'🦌', cost:160, color:'#374151', accent:'#0c0a09' },
+    { id:'k_helm_crown', slot:'helmet', name:'Royal Crown',   emoji:'👑', cost:250, color:'#fbbf24', accent:'#7c2d12' },
+    { id:'k_helm_drag',  slot:'helmet', name:'Dragon Helm',   emoji:'🐉', cost:400, color:'#7c2d12', accent:'#dc2626' },
+    // armor
+    { id:'k_arm_iron',   slot:'armor', name:'Iron Plate',    emoji:'🛡️', cost:0,   color:'#9ca3af', accent:'#4b5563' },
+    { id:'k_arm_blue',   slot:'armor', name:'Blue Plate',    emoji:'🔵', cost:80,  color:'#3b82f6', accent:'#1e3a8a' },
+    { id:'k_arm_gold',   slot:'armor', name:'Gold Plate',    emoji:'🥇', cost:140, color:'#fbbf24', accent:'#92400e' },
+    { id:'k_arm_dark',   slot:'armor', name:'Dark Knight',   emoji:'🕶️', cost:180, color:'#1f2937', accent:'#111827' },
+    { id:'k_arm_green',  slot:'armor', name:'Forest Plate',  emoji:'🌲', cost:120, color:'#15803d', accent:'#14532d' },
+    { id:'k_arm_drag',   slot:'armor', name:'Dragon Scale',  emoji:'🐲', cost:350, color:'#991b1b', accent:'#fbbf24' },
+    // weapon
+    { id:'k_wpn_sword',  slot:'weapon', name:'Sword',        emoji:'⚔️', cost:0,   color:'#9ca3af', accent:'#fbbf24' },
+    { id:'k_wpn_axe',    slot:'weapon', name:'Battle Axe',   emoji:'🪓', cost:100, color:'#92400e', accent:'#9ca3af' },
+    { id:'k_wpn_hammer', slot:'weapon', name:'War Hammer',   emoji:'🔨', cost:140, color:'#374151', accent:'#fbbf24' },
+    { id:'k_wpn_bow',    slot:'weapon', name:'Bow',          emoji:'🏹', cost:120, color:'#92400e', accent:'#fbbf24' },
+    { id:'k_wpn_flame',  slot:'weapon', name:'Flame Sword',  emoji:'🔥', cost:280, color:'#dc2626', accent:'#fbbf24' },
+    { id:'k_wpn_ice',    slot:'weapon', name:'Ice Sword',    emoji:'❄️', cost:240, color:'#60a5fa', accent:'#dbeafe' },
+    // shield
+    { id:'k_shd_wood',   slot:'shield', name:'Wood Shield',  emoji:'🛡️', cost:0,   color:'#92400e', accent:'#fbbf24' },
+    { id:'k_shd_iron',   slot:'shield', name:'Iron Shield',  emoji:'⚙️', cost:60,  color:'#9ca3af', accent:'#4b5563' },
+    { id:'k_shd_cross',  slot:'shield', name:'Cross Shield', emoji:'✝️', cost:100, color:'#dc2626', accent:'#fbbf24' },
+    { id:'k_shd_drag',   slot:'shield', name:'Dragon Crest', emoji:'🐉', cost:220, color:'#1f2937', accent:'#dc2626' },
+    { id:'k_shd_gold',   slot:'shield', name:'Gold Shield',  emoji:'🥇', cost:180, color:'#fbbf24', accent:'#92400e' },
+    { id:'k_shd_none',   slot:'shield', name:'No Shield',    emoji:'❌', cost:30,  _none:true },
+    // companion
+    { id:'k_pet_none',   slot:'pet', name:'None',           emoji:'❌', cost:0,   _none:true },
+    { id:'k_pet_horse',  slot:'pet', name:'Horse',          emoji:'🐎', cost:140, color:'#92400e' },
+    { id:'k_pet_dragon', slot:'pet', name:'Baby Dragon',    emoji:'🐲', cost:300, color:'#dc2626' },
+    { id:'k_pet_wolf',   slot:'pet', name:'Wolf',           emoji:'🐺', cost:160, color:'#6b7280' },
+    { id:'k_pet_falcon', slot:'pet', name:'Falcon',         emoji:'🦅', cost:120, color:'#7c2d12' }
+  ],
+  wizard: [
+    // hat
+    { id:'w_hat_blue',   slot:'hat', name:'Blue Hat',       emoji:'🧙', cost:0,   color:'#3b82f6', accent:'#fbbf24' },
+    { id:'w_hat_purple', slot:'hat', name:'Purple Hat',     emoji:'💜', cost:60,  color:'#7c3aed', accent:'#fbbf24' },
+    { id:'w_hat_red',    slot:'hat', name:'Red Hat',        emoji:'❤️', cost:80,  color:'#dc2626', accent:'#fbbf24' },
+    { id:'w_hat_star',   slot:'hat', name:'Starry Hat',     emoji:'⭐', cost:160, color:'#1e3a8a', accent:'#fbbf24' },
+    { id:'w_hat_black',  slot:'hat', name:'Dark Hat',       emoji:'🌑', cost:200, color:'#111827', accent:'#7c3aed' },
+    { id:'w_hat_gold',   slot:'hat', name:'Gold Hat',       emoji:'✨', cost:280, color:'#fbbf24', accent:'#7c2d12' },
+    // robe
+    { id:'w_robe_blue',  slot:'robe', name:'Blue Robe',     emoji:'🔵', cost:0,   color:'#3b82f6', accent:'#1e3a8a' },
+    { id:'w_robe_purple',slot:'robe', name:'Purple Robe',   emoji:'💜', cost:80,  color:'#7c3aed', accent:'#5b21b6' },
+    { id:'w_robe_red',   slot:'robe', name:'Red Robe',      emoji:'🔴', cost:100, color:'#dc2626', accent:'#991b1b' },
+    { id:'w_robe_green', slot:'robe', name:'Green Robe',    emoji:'🟢', cost:120, color:'#15803d', accent:'#14532d' },
+    { id:'w_robe_star',  slot:'robe', name:'Starry Robe',   emoji:'⭐', cost:200, color:'#1e3a8a', accent:'#fbbf24' },
+    { id:'w_robe_gold',  slot:'robe', name:'Gold Robe',     emoji:'✨', cost:300, color:'#fbbf24', accent:'#92400e' },
+    // staff
+    { id:'w_staff_wood', slot:'staff', name:'Wood Staff',   emoji:'🪵', cost:0,   color:'#92400e', accent:'#fbbf24' },
+    { id:'w_staff_orb',  slot:'staff', name:'Crystal Orb',  emoji:'🔮', cost:80,  color:'#92400e', accent:'#a78bfa' },
+    { id:'w_staff_fire', slot:'staff', name:'Fire Staff',   emoji:'🔥', cost:160, color:'#7c2d12', accent:'#f97316' },
+    { id:'w_staff_ice',  slot:'staff', name:'Ice Staff',    emoji:'❄️', cost:140, color:'#1e3a8a', accent:'#60a5fa' },
+    { id:'w_staff_star', slot:'staff', name:'Star Staff',   emoji:'⭐', cost:240, color:'#1e3a8a', accent:'#fbbf24' },
+    { id:'w_staff_gold', slot:'staff', name:'Golden Staff', emoji:'🥇', cost:300, color:'#fbbf24', accent:'#92400e' },
+    // beard
+    { id:'w_beard_none', slot:'beard', name:'No Beard',     emoji:'❌', cost:0,   _none:true },
+    { id:'w_beard_short',slot:'beard', name:'Short',        emoji:'🧔', cost:40,  color:'#9ca3af' },
+    { id:'w_beard_long', slot:'beard', name:'Long Gray',    emoji:'👴', cost:80,  color:'#d1d5db' },
+    { id:'w_beard_white',slot:'beard', name:'Wise White',   emoji:'✨', cost:140, color:'#f9fafb' },
+    { id:'w_beard_red',  slot:'beard', name:'Red Beard',    emoji:'🔥', cost:100, color:'#b45309' },
+    // companion
+    { id:'w_pet_none',   slot:'pet', name:'None',           emoji:'❌', cost:0,   _none:true },
+    { id:'w_pet_owl',    slot:'pet', name:'Owl',            emoji:'🦉', cost:120, color:'#92400e' },
+    { id:'w_pet_cat',    slot:'pet', name:'Black Cat',      emoji:'🐈‍⬛', cost:100, color:'#111827' },
+    { id:'w_pet_dragon', slot:'pet', name:'Mini Dragon',    emoji:'🐲', cost:280, color:'#7c3aed' },
+    { id:'w_pet_frog',   slot:'pet', name:'Magic Frog',     emoji:'🐸', cost:80,  color:'#15803d' }
+  ],
+  astronaut: [
+    // helmet
+    { id:'a_helm_white', slot:'helmet', name:'White Helmet', emoji:'👨‍🚀', cost:0,   color:'#f9fafb', accent:'#9ca3af' },
+    { id:'a_helm_gold',  slot:'helmet', name:'Gold Visor',   emoji:'✨', cost:80,  color:'#f9fafb', accent:'#fbbf24' },
+    { id:'a_helm_red',   slot:'helmet', name:'Red Visor',    emoji:'🔴', cost:80,  color:'#f9fafb', accent:'#dc2626' },
+    { id:'a_helm_blue',  slot:'helmet', name:'Blue Visor',   emoji:'🔵', cost:80,  color:'#f9fafb', accent:'#3b82f6' },
+    { id:'a_helm_alien', slot:'helmet', name:'Alien Helm',   emoji:'👽', cost:180, color:'#86efac', accent:'#15803d' },
+    { id:'a_helm_drag',  slot:'helmet', name:'Galaxy Helm',  emoji:'🌌', cost:300, color:'#1e1b4b', accent:'#a78bfa' },
+    // suit
+    { id:'a_suit_white', slot:'suit', name:'White Suit',    emoji:'🧑‍🚀', cost:0,   color:'#f9fafb', accent:'#9ca3af' },
+    { id:'a_suit_red',   slot:'suit', name:'Red Suit',      emoji:'🔴', cost:90,  color:'#dc2626', accent:'#991b1b' },
+    { id:'a_suit_blue',  slot:'suit', name:'Blue Suit',     emoji:'🔵', cost:90,  color:'#3b82f6', accent:'#1e3a8a' },
+    { id:'a_suit_orange',slot:'suit', name:'Orange Suit',   emoji:'🟠', cost:90,  color:'#f97316', accent:'#9a3412' },
+    { id:'a_suit_purple',slot:'suit', name:'Cosmic Suit',   emoji:'🌌', cost:200, color:'#5b21b6', accent:'#7c3aed' },
+    { id:'a_suit_gold',  slot:'suit', name:'Gold Suit',     emoji:'✨', cost:320, color:'#fbbf24', accent:'#92400e' },
+    // gear (chest tool)
+    { id:'a_gear_jet',   slot:'gear', name:'Jetpack',       emoji:'🚀', cost:0,   color:'#9ca3af', accent:'#f97316' },
+    { id:'a_gear_flag',  slot:'gear', name:'Flag',          emoji:'🚩', cost:60,  color:'#dc2626', accent:'#f9fafb' },
+    { id:'a_gear_laser', slot:'gear', name:'Laser',         emoji:'⚡', cost:140, color:'#9ca3af', accent:'#22d3ee' },
+    { id:'a_gear_rock',  slot:'gear', name:'Moon Rock',     emoji:'🌑', cost:100, color:'#6b7280', accent:'#9ca3af' },
+    { id:'a_gear_camera',slot:'gear', name:'Camera',        emoji:'📸', cost:120, color:'#1f2937', accent:'#fbbf24' },
+    { id:'a_gear_orb',   slot:'gear', name:'Energy Orb',    emoji:'⚡', cost:200, color:'#22d3ee', accent:'#a78bfa' },
+    // boots
+    { id:'a_boot_white', slot:'boots', name:'White Boots',  emoji:'👢', cost:0,   color:'#f9fafb', accent:'#9ca3af' },
+    { id:'a_boot_red',   slot:'boots', name:'Red Boots',    emoji:'🔴', cost:60,  color:'#dc2626', accent:'#991b1b' },
+    { id:'a_boot_gold',  slot:'boots', name:'Gold Boots',   emoji:'✨', cost:120, color:'#fbbf24', accent:'#92400e' },
+    { id:'a_boot_jet',   slot:'boots', name:'Jet Boots',    emoji:'🔥', cost:180, color:'#1f2937', accent:'#f97316' },
+    // companion
+    { id:'a_pet_none',   slot:'pet', name:'None',           emoji:'❌', cost:0,   _none:true },
+    { id:'a_pet_alien',  slot:'pet', name:'Lil’ Alien',     emoji:'👽', cost:100, color:'#86efac' },
+    { id:'a_pet_robot',  slot:'pet', name:'Robot Buddy',    emoji:'🤖', cost:140, color:'#9ca3af' },
+    { id:'a_pet_ufo',    slot:'pet', name:'UFO',            emoji:'🛸', cost:200, color:'#22d3ee' },
+    { id:'a_pet_planet', slot:'pet', name:'Mini Planet',    emoji:'🪐', cost:260, color:'#f97316' }
+  ],
+  unicorn: [
+    // body color
+    { id:'u_body_white',   slot:'body', name:'Snow White',     emoji:'🤍', cost:0,   color:'#fff7fc', accent:'#f0d6e6' },
+    { id:'u_body_pink',    slot:'body', name:'Pink',           emoji:'🌸', cost:60,  color:'#ffd1ea', accent:'#ffa3cf' },
+    { id:'u_body_lav',     slot:'body', name:'Lavender',       emoji:'💜', cost:80,  color:'#e3d6ff', accent:'#bfa6ff' },
+    { id:'u_body_mint',    slot:'body', name:'Minty',          emoji:'🌿', cost:100, color:'#c9f5dc', accent:'#88dcaa' },
+    { id:'u_body_blue',    slot:'body', name:'Sky Blue',       emoji:'☁️', cost:100, color:'#cce8ff', accent:'#8fc8ff' },
+    { id:'u_body_gold',    slot:'body', name:'Golden',         emoji:'✨', cost:300, color:'#ffe278', accent:'#e0a800' },
+    // mane
+    { id:'u_mane_pink',    slot:'mane', name:'Pink Mane',      emoji:'🎀', cost:0,   color:'#ff6fbb', accent:'#ff9ed3' },
+    { id:'u_mane_blue',    slot:'mane', name:'Ice Blue',       emoji:'❄️', cost:120, color:'#5fc3f5', accent:'#cfe7ff' },
+    { id:'u_mane_purple',  slot:'mane', name:'Royal Purple',   emoji:'💜', cost:140, color:'#9a5cf0', accent:'#c084fc' },
+    { id:'u_mane_fire',    slot:'mane', name:'Fire Mane',      emoji:'🔥', cost:160, color:'#ff6a3a', accent:'#ffd766' },
+    { id:'u_mane_silver',  slot:'mane', name:'Silver Sparkle', emoji:'✨', cost:180, color:'#d6dfee', accent:'#fff' },
+    { id:'u_mane_rainbow', slot:'mane', name:'Rainbow',        emoji:'🌈', cost:260, color:'rainbow', accent:'#fff' },
+    // horn
+    { id:'u_horn_gold',    slot:'horn', name:'Gold Horn',      emoji:'✨', cost:0,   color:'#ffd766', accent:'#c79900' },
+    { id:'u_horn_silver',  slot:'horn', name:'Silver Horn',    emoji:'💎', cost:80,  color:'#dfe7f3', accent:'#9aa6b8' },
+    { id:'u_horn_pink',    slot:'horn', name:'Pink Crystal',   emoji:'🌸', cost:100, color:'#ffb6dc', accent:'#ff5fb5' },
+    { id:'u_horn_rainbow', slot:'horn', name:'Rainbow Swirl',  emoji:'🌈', cost:200, color:'rainbow', accent:'#fff' },
+    { id:'u_horn_diamond', slot:'horn', name:'Diamond',        emoji:'💎', cost:280, color:'#a5f3fc', accent:'#fff' },
+    // wings
+    { id:'u_wings_none',   slot:'wings', name:'No Wings',      emoji:'❌', cost:0,   _none:true },
+    { id:'u_wings_white',  slot:'wings', name:'Angel Wings',   emoji:'😇', cost:140, color:'#ffffff', accent:'#ffd766' },
+    { id:'u_wings_pink',   slot:'wings', name:'Pink Feathers', emoji:'🩴', cost:160, color:'#ffb0d8', accent:'#fff' },
+    { id:'u_wings_butter', slot:'wings', name:'Butterfly',     emoji:'🦋', cost:220, color:'#ff7ec0', accent:'#9ee0ff' },
+    { id:'u_wings_rainbow',slot:'wings', name:'Rainbow Wings', emoji:'🌈', cost:300, color:'rainbow', accent:'#fff' },
+    // companion
+    { id:'u_pet_none',     slot:'pet', name:'None',           emoji:'❌', cost:0,   _none:true },
+    { id:'u_pet_bunny',    slot:'pet', name:'Bunny',          emoji:'🐰', cost:120, color:'#fff' },
+    { id:'u_pet_cat',      slot:'pet', name:'Kitty',          emoji:'🐱', cost:140, color:'#ffd766' },
+    { id:'u_pet_butter',   slot:'pet', name:'Butterfly',      emoji:'🦋', cost:100, color:'#9ee0ff' },
+    { id:'u_pet_star',     slot:'pet', name:'Star Buddy',     emoji:'⭐', cost:90,  color:'#ffd766' }
+  ]
+};
+
+const SLOTS_BY_THEME = {
+  knight:    [['helmet','⛑️','Helm'], ['armor','🛡️','Armor'], ['weapon','⚔️','Weapon'], ['shield','🛡️','Shield'], ['pet','🐎','Pet']],
+  wizard:    [['hat','🧙','Hat'], ['robe','👗','Robe'], ['staff','🪵','Staff'], ['beard','🧔','Beard'], ['pet','🦉','Pet']],
+  astronaut: [['helmet','👨‍🚀','Helmet'], ['suit','🔵','Suit'], ['gear','🚀','Gear'], ['boots','👢','Boots'], ['pet','👽','Pet']],
+  unicorn:   [['body','🦄','Body'], ['mane','🌈','Mane'], ['horn','✨','Horn'], ['wings','🩴','Wings'], ['pet','🐰','Pet']]
+};
+
+/* Defaults for each theme = first item per slot. */
+function defaultOutfit(theme) {
+  const o = {};
+  for (const [slotId] of SLOTS_BY_THEME[theme] || []) {
+    const first = (WARDROBES[theme] || []).find(i => i.slot === slotId);
+    if (first) o[slotId] = first.id;
+  }
+  return o;
+}
+function ensureOutfit(kid) {
+  const def = defaultOutfit(kid.theme);
+  let changed = false;
+  for (const k of Object.keys(def)) {
+    if (!kid.outfit[k]) { kid.outfit[k] = def[k]; changed = true; }
+  }
+  // free starter items auto-owned
+  for (const item of WARDROBES[kid.theme] || []) {
+    if (item.cost === 0 && !kid.wardrobe.includes(item.id)) { kid.wardrobe.push(item.id); changed = true; }
+  }
+  if (changed) saveStore();
+}
+function wardrobeItem(theme, id) { return (WARDROBES[theme] || []).find(i => i.id === id); }
+
+/* ---------- Character SVG builders ---------- */
+/* All return inner SVG markup intended for viewBox="0 0 320 400" */
+
+function buildKnightSVG(outfit) {
+  const get = (slot) => wardrobeItem('knight', outfit[slot]);
+  const helm = get('helmet'), arm = get('armor'), wpn = get('weapon'), shd = get('shield'), pet = get('pet');
+  const skin = '#fde0c8';
+  // Pet (behind, bottom-left)
+  let petSvg = '';
+  if (pet && !pet._none) {
+    petSvg = `<g transform="translate(38 320)"><text font-size="56" text-anchor="middle">${pet.emoji}</text></g>`;
+  }
+  // Shield (left arm, big)
+  let shdSvg = '';
+  if (shd && !shd._none) {
+    shdSvg = `<g transform="translate(70 235)">
+      <path d="M 0 -45 L 45 -45 L 45 25 Q 22 60 0 25 Z" fill="${shd.color}" stroke="${shd.accent}" stroke-width="3"/>
+      <text x="22" y="5" font-size="28" text-anchor="middle" dominant-baseline="middle">${shd.emoji.replace('🛡️','').replace('⚙️','')||''}</text>
+    </g>`;
+  }
+  // Weapon (right hand, raised)
+  let wpnSvg = '';
+  if (wpn) {
+    if (wpn.id === 'k_wpn_sword' || wpn.id === 'k_wpn_flame' || wpn.id === 'k_wpn_ice') {
+      const blade = wpn.color, hilt = wpn.accent;
+      wpnSvg = `<g transform="translate(248 220)">
+        <rect x="-4" y="-90" width="8" height="90" fill="${blade}" stroke="#374151" stroke-width="1.5"/>
+        <rect x="-14" y="-5" width="28" height="6" fill="${hilt}" rx="2"/>
+        <rect x="-4" y="-1" width="8" height="22" fill="#7c2d12"/>
+        ${wpn.id==='k_wpn_flame' ? `<text x="0" y="-95" font-size="22" text-anchor="middle">🔥</text>` : ''}
+        ${wpn.id==='k_wpn_ice'   ? `<text x="0" y="-95" font-size="22" text-anchor="middle">❄️</text>` : ''}
+      </g>`;
+    } else {
+      wpnSvg = `<g transform="translate(248 200)"><text font-size="60" text-anchor="middle">${wpn.emoji}</text></g>`;
+    }
+  }
+  // Armor (torso)
+  const armCol = arm.color, armAcc = arm.accent;
+  const torsoSvg = `
+    <!-- legs -->
+    <rect x="128" y="320" width="24" height="60" fill="${armCol}" stroke="${armAcc}" stroke-width="2" rx="4"/>
+    <rect x="168" y="320" width="24" height="60" fill="${armCol}" stroke="${armAcc}" stroke-width="2" rx="4"/>
+    <rect x="122" y="376" width="32" height="14" fill="#374151" rx="3"/>
+    <rect x="166" y="376" width="32" height="14" fill="#374151" rx="3"/>
+    <!-- torso -->
+    <path d="M 100 200 Q 100 180 130 175 L 190 175 Q 220 180 220 200 L 215 320 L 105 320 Z"
+          fill="${armCol}" stroke="${armAcc}" stroke-width="3"/>
+    <!-- belt -->
+    <rect x="100" y="285" width="120" height="12" fill="#92400e" stroke="#451a03" stroke-width="1.5"/>
+    <circle cx="160" cy="291" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+    <!-- chest emblem -->
+    <circle cx="160" cy="235" r="22" fill="${armAcc}" opacity="0.5"/>
+    <!-- arms -->
+    <rect x="82" y="205" width="24" height="60" fill="${armCol}" stroke="${armAcc}" stroke-width="2" rx="10"/>
+    <rect x="214" y="205" width="24" height="60" fill="${armCol}" stroke="${armAcc}" stroke-width="2" rx="10"/>
+    <!-- hands -->
+    <circle cx="94" cy="272" r="10" fill="${skin}" stroke="#b45309" stroke-width="1.5"/>
+    <circle cx="226" cy="272" r="10" fill="${skin}" stroke="#b45309" stroke-width="1.5"/>
+  `;
+  // Head + helmet
+  const helmCol = helm.color, helmAcc = helm.accent;
+  const headSvg = `
+    <!-- neck -->
+    <rect x="148" y="170" width="24" height="18" fill="${skin}"/>
+    <!-- head -->
+    <circle cx="160" cy="140" r="42" fill="${skin}" stroke="#b45309" stroke-width="2"/>
+    <!-- eyes -->
+    <circle cx="148" cy="142" r="3.5" fill="#111"/>
+    <circle cx="172" cy="142" r="3.5" fill="#111"/>
+    <!-- smile -->
+    <path d="M 150 156 Q 160 162 170 156" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- helmet body -->
+    <path d="M 118 138 Q 118 92 160 88 Q 202 92 202 138 L 202 152 L 118 152 Z" fill="${helmCol}" stroke="${helmAcc}" stroke-width="3"/>
+    <!-- visor slot -->
+    <rect x="132" y="132" width="56" height="8" fill="#0f172a" rx="2"/>
+    <!-- decoration -->
+    ${helm.id === 'k_helm_plume' ? `<path d="M 160 88 Q 178 50 170 30 Q 158 50 160 88" fill="${helmAcc}" stroke="${helmAcc}" stroke-width="2"/>` : ''}
+    ${helm.id === 'k_helm_horns' ? `<path d="M 120 100 Q 100 80 102 60 Q 118 76 128 96 Z M 200 100 Q 220 80 218 60 Q 202 76 192 96 Z" fill="${helmAcc}"/>` : ''}
+    ${helm.id === 'k_helm_crown' ? `<path d="M 130 92 L 138 70 L 150 88 L 160 66 L 170 88 L 182 70 L 190 92 Z" fill="${helmAcc}" stroke="#7c2d12" stroke-width="1.5"/><circle cx="160" cy="82" r="4" fill="#dc2626"/>` : ''}
+    ${helm.id === 'k_helm_drag'  ? `<path d="M 120 96 Q 90 78 92 52 Q 122 70 132 92 Z M 200 96 Q 230 78 228 52 Q 198 70 188 92 Z" fill="${helmAcc}"/>` : ''}
+    ${helm.id === 'k_helm_gold'  ? `<polygon points="155,82 160,68 165,82" fill="${helmAcc}"/>` : ''}
+  `;
+  return `<svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" class="character">
+    ${petSvg}
+    ${shdSvg}
+    ${torsoSvg}
+    ${headSvg}
+    ${wpnSvg}
+  </svg>`;
+}
+
+function buildWizardSVG(outfit) {
+  const get = (slot) => wardrobeItem('wizard', outfit[slot]);
+  const hat = get('hat'), robe = get('robe'), staff = get('staff'), beard = get('beard'), pet = get('pet');
+  const skin = '#fde0c8';
+  let petSvg = '';
+  if (pet && !pet._none) petSvg = `<g transform="translate(40 318)"><text font-size="56" text-anchor="middle">${pet.emoji}</text></g>`;
+  // Staff (right side)
+  let staffSvg = '';
+  if (staff) {
+    const accent = staff.accent;
+    staffSvg = `<g transform="translate(238 230)">
+      <line x1="0" y1="-110" x2="0" y2="110" stroke="${staff.color}" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="0" cy="-110" r="16" fill="${accent}" stroke="${staff.color}" stroke-width="2"/>
+      ${staff.id==='w_staff_fire' ? `<text x="0" y="-103" font-size="24" text-anchor="middle">🔥</text>` : ''}
+      ${staff.id==='w_staff_ice'  ? `<text x="0" y="-103" font-size="22" text-anchor="middle">❄️</text>` : ''}
+      ${staff.id==='w_staff_star' ? `<text x="0" y="-103" font-size="22" text-anchor="middle">⭐</text>` : ''}
+    </g>`;
+  }
+  // Robe (body)
+  const robeCol = robe.color, robeAcc = robe.accent;
+  const robeSvg = `
+    <!-- bottom flare -->
+    <path d="M 92 380 L 110 230 Q 130 215 160 215 Q 190 215 210 230 L 228 380 Z"
+          fill="${robeCol}" stroke="${robeAcc}" stroke-width="3"/>
+    <!-- robe trim -->
+    <rect x="92" y="372" width="136" height="10" fill="${robeAcc}"/>
+    <!-- belt rope -->
+    <ellipse cx="160" cy="280" rx="54" ry="5" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+    <!-- sleeves -->
+    <path d="M 88 240 Q 78 260 82 290 L 100 280 L 112 248 Z" fill="${robeCol}" stroke="${robeAcc}" stroke-width="2"/>
+    <path d="M 232 240 Q 242 260 238 290 L 220 280 L 208 248 Z" fill="${robeCol}" stroke="${robeAcc}" stroke-width="2"/>
+    <!-- hands -->
+    <circle cx="90" cy="288" r="10" fill="${skin}" stroke="#b45309" stroke-width="1.5"/>
+    <circle cx="230" cy="288" r="10" fill="${skin}" stroke="#b45309" stroke-width="1.5"/>
+  `;
+  // Beard
+  let beardSvg = '';
+  if (beard && !beard._none) {
+    if (beard.id === 'w_beard_short') {
+      beardSvg = `<path d="M 140 168 Q 160 184 180 168 Q 178 185 160 192 Q 142 185 140 168 Z" fill="${beard.color}"/>`;
+    } else {
+      beardSvg = `<path d="M 134 162 Q 160 200 186 162 Q 192 200 178 230 Q 160 240 142 230 Q 128 200 134 162 Z" fill="${beard.color}" stroke="#9ca3af" stroke-width="1"/>`;
+    }
+  }
+  // Head + hat
+  const headSvg = `
+    <circle cx="160" cy="140" r="42" fill="${skin}" stroke="#b45309" stroke-width="2"/>
+    <circle cx="148" cy="142" r="3.5" fill="#111"/>
+    <circle cx="172" cy="142" r="3.5" fill="#111"/>
+    ${beardSvg ? '' : '<path d="M 150 158 Q 160 165 170 158" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+    ${beardSvg}
+  `;
+  // Wizard hat - tall pointed
+  const hatCol = hat.color, hatAcc = hat.accent;
+  const hatSvg = `
+    <!-- hat brim -->
+    <ellipse cx="160" cy="108" rx="56" ry="10" fill="${hatCol}" stroke="${hatAcc}" stroke-width="2"/>
+    <!-- hat cone -->
+    <path d="M 116 108 Q 158 100 204 108 L 178 30 Q 160 26 142 30 Z" fill="${hatCol}" stroke="${hatAcc}" stroke-width="2.5"/>
+    <!-- hat band -->
+    <rect x="125" y="100" width="70" height="10" fill="${hatAcc}" opacity="0.7"/>
+    ${hat.id==='w_hat_star' ? `<text x="160" y="68" font-size="18" text-anchor="middle">⭐</text><text x="144" y="86" font-size="12" text-anchor="middle">⭐</text><text x="176" y="86" font-size="12" text-anchor="middle">⭐</text>` : ''}
+    ${hat.id==='w_hat_gold'  ? `<circle cx="160" cy="40" r="4" fill="#fff"/>` : ''}
+  `;
+  return `<svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" class="character">
+    ${petSvg}
+    ${robeSvg}
+    ${headSvg}
+    ${hatSvg}
+    ${staffSvg}
+  </svg>`;
+}
+
+function buildAstronautSVG(outfit) {
+  const get = (slot) => wardrobeItem('astronaut', outfit[slot]);
+  const helm = get('helmet'), suit = get('suit'), gear = get('gear'), boots = get('boots'), pet = get('pet');
+  let petSvg = '';
+  if (pet && !pet._none) petSvg = `<g transform="translate(40 320)"><text font-size="56" text-anchor="middle">${pet.emoji}</text></g>`;
+  // Suit body
+  const sc = suit.color, sa = suit.accent;
+  const bc = boots.color, ba = boots.accent;
+  const bodySvg = `
+    <!-- legs -->
+    <rect x="125" y="310" width="28" height="60" fill="${sc}" stroke="${sa}" stroke-width="2" rx="6"/>
+    <rect x="167" y="310" width="28" height="60" fill="${sc}" stroke="${sa}" stroke-width="2" rx="6"/>
+    <!-- boots -->
+    <ellipse cx="139" cy="380" rx="22" ry="10" fill="${bc}" stroke="${ba}" stroke-width="2"/>
+    <ellipse cx="181" cy="380" rx="22" ry="10" fill="${bc}" stroke="${ba}" stroke-width="2"/>
+    ${boots.id==='a_boot_jet' ? `<text x="139" y="398" font-size="16" text-anchor="middle">🔥</text><text x="181" y="398" font-size="16" text-anchor="middle">🔥</text>` : ''}
+    <!-- torso -->
+    <path d="M 100 200 Q 100 178 130 175 L 190 175 Q 220 178 220 200 L 215 315 L 105 315 Z"
+          fill="${sc}" stroke="${sa}" stroke-width="3"/>
+    <!-- chest patch -->
+    <rect x="138" y="218" width="44" height="28" rx="5" fill="${sa}" opacity="0.85"/>
+    <text x="160" y="238" font-size="14" fill="#fff" text-anchor="middle" font-weight="800">NASA</text>
+    <!-- belt -->
+    <rect x="100" y="282" width="120" height="10" fill="#111827" rx="2"/>
+    <!-- arms -->
+    <rect x="80" y="205" width="26" height="58" fill="${sc}" stroke="${sa}" stroke-width="2" rx="10"/>
+    <rect x="214" y="205" width="26" height="58" fill="${sc}" stroke="${sa}" stroke-width="2" rx="10"/>
+    <!-- gloves -->
+    <circle cx="93" cy="272" r="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+    <circle cx="227" cy="272" r="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+  `;
+  // Gear (right hand)
+  let gearSvg = '';
+  if (gear) {
+    if (gear.id === 'a_gear_jet') {
+      gearSvg = `<g>
+        <rect x="105" y="220" width="14" height="60" fill="${gear.color}" stroke="#374151" stroke-width="2" rx="4"/>
+        <rect x="201" y="220" width="14" height="60" fill="${gear.color}" stroke="#374151" stroke-width="2" rx="4"/>
+        <text x="112" y="295" font-size="22" text-anchor="middle">🔥</text>
+        <text x="208" y="295" font-size="22" text-anchor="middle">🔥</text>
+      </g>`;
+    } else {
+      gearSvg = `<g transform="translate(245 260)"><text font-size="44" text-anchor="middle">${gear.emoji}</text></g>`;
+    }
+  }
+  // Helmet
+  const hc = helm.color, ha = helm.accent;
+  const helmSvg = `
+    <!-- helmet sphere -->
+    <circle cx="160" cy="130" r="58" fill="${hc}" stroke="${ha}" stroke-width="4"/>
+    <!-- visor -->
+    <ellipse cx="160" cy="135" rx="42" ry="34" fill="${ha}" opacity="0.92"/>
+    <!-- visor shine -->
+    <ellipse cx="144" cy="122" rx="10" ry="6" fill="#fff" opacity="0.6"/>
+    <!-- neck ring -->
+    <rect x="126" y="178" width="68" height="14" fill="${ha}" stroke="#374151" stroke-width="2" rx="3"/>
+    ${helm.id==='a_helm_alien' ? `<text x="160" y="95" font-size="22" text-anchor="middle">👽</text>` : ''}
+    ${helm.id==='a_helm_drag'  ? `<text x="160" y="95" font-size="22" text-anchor="middle">🌌</text>` : ''}
+  `;
+  return `<svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" class="character">
+    ${petSvg}
+    ${gearSvg}
+    ${bodySvg}
+    ${helmSvg}
+  </svg>`;
+}
+
+function buildUnicornSVG(outfit) {
+  const get = (slot) => wardrobeItem('unicorn', outfit[slot]);
+  const body = get('body'), mane = get('mane'), horn = get('horn'), wings = get('wings'), pet = get('pet');
+  const resolve = (c) => c === 'rainbow' ? 'url(#u-rainbow)' : c;
+  const bc = resolve(body.color), bs = body.accent;
+  const mc = resolve(mane.color), ma = mane.accent;
+  const hc = resolve(horn.color), ha = horn.accent;
+  let petSvg = '';
+  if (pet && !pet._none) petSvg = `<g transform="translate(50 320)"><text font-size="50" text-anchor="middle">${pet.emoji}</text></g>`;
+  // Wings
+  let wingsSvg = '';
+  if (wings && !wings._none) {
+    const wc = resolve(wings.color), wa = wings.accent;
+    wingsSvg = `<g transform="translate(208 220)">
+      <path d="M 0 0 Q 26 -50 70 -36 Q 60 -10 50 4 Q 70 9 64 28 Q 44 38 24 32 Q 8 30 0 22 Z"
+            fill="${wc}" stroke="${wa}" stroke-width="2"/>
+    </g>`;
+  }
+  // Tail
+  const tailSvg = `<g transform="translate(252 240)">
+    <path d="M 0 0 C 28 -10 40 18 30 42 C 22 64 44 70 30 92 C 22 100 4 96 -6 76 C -14 56 -14 22 0 0 Z"
+          fill="${mc}" stroke="${ma}" stroke-width="2"/>
+  </g>`;
+  // Body
+  const bodySvg = `
+    <ellipse cx="170" cy="272" rx="82" ry="58" fill="${bc}" stroke="${bs}" stroke-width="2"/>
+    <ellipse cx="170" cy="290" rx="58" ry="26" fill="#fff" opacity="0.32"/>
+    <rect x="118" y="312" width="22" height="58" rx="8" fill="${bc}" stroke="${bs}" stroke-width="2"/>
+    <rect x="148" y="316" width="22" height="54" rx="8" fill="${bc}" stroke="${bs}" stroke-width="2"/>
+    <rect x="178" y="316" width="22" height="54" rx="8" fill="${bc}" stroke="${bs}" stroke-width="2"/>
+    <rect x="208" y="312" width="22" height="58" rx="8" fill="${bc}" stroke="${bs}" stroke-width="2"/>
+    <ellipse cx="129" cy="374" rx="14" ry="7" fill="#ff6fbb"/>
+    <ellipse cx="159" cy="374" rx="14" ry="7" fill="#ff6fbb"/>
+    <ellipse cx="189" cy="374" rx="14" ry="7" fill="#ff6fbb"/>
+    <ellipse cx="219" cy="374" rx="14" ry="7" fill="#ff6fbb"/>
+  `;
+  // Head (turned slightly left)
+  const headSvg = `
+    <ellipse cx="108" cy="220" rx="42" ry="38" fill="${bc}" stroke="${bs}" stroke-width="2"/>
+    <!-- muzzle -->
+    <ellipse cx="76" cy="234" rx="22" ry="16" fill="#fff" opacity="0.55"/>
+    <!-- eye -->
+    <ellipse cx="94" cy="212" rx="4" ry="6" fill="#111"/>
+    <circle cx="95" cy="209" r="1.5" fill="#fff"/>
+    <!-- ear -->
+    <path d="M 128 188 L 134 168 L 140 188 Z" fill="${bc}" stroke="${bs}" stroke-width="1.5"/>
+    <!-- horn -->
+    <path d="M 108 178 L 102 130 L 116 178 Z" fill="${hc}" stroke="${ha}" stroke-width="1.5"/>
+    <!-- mane on neck -->
+    <path d="M 138 196 Q 168 184 176 220 Q 168 240 150 248 Q 132 244 124 222 Z" fill="${mc}" stroke="${ma}" stroke-width="1.5"/>
+    <!-- forelock -->
+    <path d="M 118 180 Q 90 174 86 196 Q 100 198 118 192 Z" fill="${mc}" stroke="${ma}" stroke-width="1.5"/>
+  `;
+  return `<svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" class="character">
+    <defs>
+      <linearGradient id="u-rainbow" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ff6fbb"/>
+        <stop offset="33%" stop-color="#ffd766"/>
+        <stop offset="66%" stop-color="#5fc3f5"/>
+        <stop offset="100%" stop-color="#9a5cf0"/>
+      </linearGradient>
+    </defs>
+    ${petSvg}
+    ${wingsSvg}
+    ${tailSvg}
+    ${bodySvg}
+    ${headSvg}
+  </svg>`;
+}
+
+function buildCharacterSVG(kid) {
+  if (kid.theme === 'knight')    return buildKnightSVG(kid.outfit);
+  if (kid.theme === 'wizard')    return buildWizardSVG(kid.outfit);
+  if (kid.theme === 'astronaut') return buildAstronautSVG(kid.outfit);
+  if (kid.theme === 'unicorn')   return buildUnicornSVG(kid.outfit);
+  return '';
+}
+
+/* ---------- Dress-up screen ---------- */
+function dressToast(msg, bad) {
+  let t = document.getElementById('dress-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'dress-toast'; t.className = 'dress-toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.toggle('bad', !!bad);
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+let _dressActiveSlot = null;
+
+function renderDressup() {
+  renderWho();
+  const kid = currentKid();
+  if (!kid) return;
+  ensureOutfit(kid);
+  const slots = SLOTS_BY_THEME[kid.theme] || [];
+  if (!_dressActiveSlot || !slots.find(s => s[0] === _dressActiveSlot)) {
+    _dressActiveSlot = slots[0] ? slots[0][0] : null;
+  }
+  const theme = THEMES[kid.theme];
+
+  screen.innerHTML = `
+    <section class="card" style="text-align:center">
+      <button class="btn ghost small" id="dress-back" style="float:left">← Back</button>
+      <h2 style="margin:0 0 4px">Dress up your ${theme.label}</h2>
+      <div class="coin-pill">🪙 <span class="num" id="coin-num">${kid.coins||0}</span> coins</div>
+      <div class="dress-stage theme-${kid.theme}" id="dress-stage">
+        ${buildCharacterSVG(kid)}
+      </div>
+      <div class="slot-tabs" id="slot-tabs">
+        ${slots.map(([sid, em, label]) => `
+          <div class="slot-tab ${sid===_dressActiveSlot?'active':''}" data-slot="${sid}">
+            <span class="em">${em}</span>${label}
+          </div>
+        `).join('')}
+      </div>
+      <div class="item-grid" id="item-grid"></div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:14px">Earn coins: +5 when you tap “I beat a level”, +20 on prize tiles, +100 on the grand prize.</div>
+    </section>
+  `;
+  document.getElementById('dress-back').onclick = () => { _dressActiveSlot = null; renderKidHome(); };
+  document.querySelectorAll('#slot-tabs .slot-tab').forEach(t => {
+    t.onclick = () => { _dressActiveSlot = t.dataset.slot; renderDressup(); };
+  });
+  renderDressItems(kid);
+}
+
+function renderDressItems(kid) {
+  const grid = document.getElementById('item-grid');
+  if (!grid) return;
+  const items = (WARDROBES[kid.theme] || []).filter(i => i.slot === _dressActiveSlot);
+  grid.innerHTML = items.map(it => {
+    const owned = kid.wardrobe.includes(it.id) || it.cost === 0;
+    const equipped = kid.outfit[it.slot] === it.id;
+    const canAfford = (kid.coins||0) >= it.cost;
+    const cls = ['item-card'];
+    if (equipped) cls.push('equipped');
+    if (owned) cls.push('owned');
+    if (!owned) cls.push('locked');
+    return `<div class="${cls.join(' ')}" data-id="${it.id}">
+      <div class="ic-em">${it.emoji}</div>
+      <div class="ic-name">${escapeHtml(it.name)}</div>
+      ${owned
+        ? `<div class="ic-cost">${equipped ? 'Wearing' : 'Owned'}</div>`
+        : `<div class="ic-cost">🪙 ${it.cost}</div>`}
+      ${!owned ? '<span class="ic-lock">🔒</span>' : ''}
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.item-card').forEach(card => {
+    card.onclick = () => onPickDressItem(kid, card.dataset.id);
+  });
+}
+
+function onPickDressItem(kid, itemId) {
+  const it = wardrobeItem(kid.theme, itemId);
+  if (!it) return;
+  const owned = kid.wardrobe.includes(it.id) || it.cost === 0;
+  if (!owned) {
+    if ((kid.coins||0) < it.cost) {
+      dressToast(`Not enough coins (need ${it.cost - (kid.coins||0)} more)`, true);
+      return;
+    }
+    kid.coins -= it.cost;
+    kid.wardrobe.push(it.id);
+    kid.outfit[it.slot] = it.id;
+    saveStore();
+    dressToast(`Unlocked ${it.name}!`);
+  } else if (kid.outfit[it.slot] === it.id) {
+    return; // already equipped
+  } else {
+    kid.outfit[it.slot] = it.id;
+    saveStore();
+  }
+  // Update only the stage + coins + grid (avoid full re-render to keep scroll)
+  const stage = document.getElementById('dress-stage');
+  if (stage) stage.innerHTML = buildCharacterSVG(kid);
+  const coinNum = document.getElementById('coin-num');
+  if (coinNum) coinNum.textContent = kid.coins||0;
+  renderDressItems(kid);
 }
 
 /* boot */
